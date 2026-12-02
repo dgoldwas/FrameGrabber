@@ -52,14 +52,14 @@ It's made for editors pulling reference frames, creators making thumbnails, arch
   </tr>
 </table>
 
-**🧰 Plays almost anything.** MKV, MP4, MOV, WebM, AVI, M4V and transport streams: if FFmpeg can read it, FrameGrabber can grab from it. If FFmpeg isn't installed, FrameGrabber offers to install it for you.
+**🧰 Plays almost anything.** MKV, MP4, MOV, WebM, AVI, M4V and transport streams: if FFmpeg can read it, FrameGrabber can grab from it. The installer brings FFmpeg along, so there is nothing else to set up.
 
 **🔄 Stays up to date.** FrameGrabber checks for new releases and installs them in one click.
 
 ## Get started in a minute
 
 1. **[Download the installer](https://github.com/dgoldwas/FrameGrabber/releases/latest)** (`FrameGrabber-<version>-Setup.exe`) and run it.
-2. Open FrameGrabber. If FFmpeg isn't on your PC yet, click **Yes** and it installs itself through `winget`.
+2. Open FrameGrabber. Setup has already put FFmpeg in place, and the Microsoft .NET 8 Desktop Runtime too if your PC didn't have it.
 3. Drag a video onto the window, find your frame, and press **Export PNG**.
 
 Free and open source under the [MIT License](LICENSE). Windows 10 or later. See [Requirements](#requirements) for details.
@@ -97,18 +97,24 @@ Free and open source under the [MIT License](LICENSE). Windows 10 or later. See 
 ## Requirements
 
 - Windows 10 or later.
-- For the installer: FFmpeg/FFprobe on `PATH` or beside the app. .NET is included, and the installer does not bundle FFmpeg.
+- For the installer: nothing else. Setup installs FFmpeg into the folder shared by Warm Butter apps, and installs the Microsoft .NET 8 Desktop Runtime (x64) if it is missing, which needs an internet connection.
 - For a normal source build: .NET 8 Desktop Runtime and FFmpeg/FFprobe beside the app or on `PATH`.
 - For the single-file portable build: FFmpeg/FFprobe beside the app or on `PATH`; .NET is included.
 - For a locally built, FFmpeg-bundled executable: no separate .NET or FFmpeg installation.
 
 FrameGrabber uses the `ffmpeg` and `ffprobe` command-line tools rather than embedding a media library. This keeps the application small and lets FFmpeg provide broad codec and container support.
 
-FrameGrabber first looks for `ffmpeg.exe` and `ffprobe.exe` beside its own executable, then on `PATH`. The optional locally built FFmpeg-bundled version embeds both command-line tools in one executable. On first run, it extracts them to `%LOCALAPPDATA%\FrameGrabber\tools` so Windows can launch them. .NET may also extract runtime files to `%TEMP%\.net`.
+FrameGrabber looks for `ffmpeg.exe` and `ffprobe.exe` in this order:
 
-## Installing FFmpeg
+1. The FFmpeg shared by installed Warm Butter apps, `C:\Program Files\WarmButter\_Common\FFmpeg\9.0.2-btbn-2026-10-27`. The installer puts it there.
+2. The copies embedded in a locally built FFmpeg-bundled executable. On first run, it extracts them to `%LOCALAPPDATA%\FrameGrabber\tools` so Windows can launch them. .NET may also extract runtime files to `%TEMP%\.net`.
+3. Beside `FrameGrabber.exe`, then on `PATH`.
 
-FrameGrabber never ships FFmpeg. Install an FFmpeg Windows build that includes both `ffmpeg.exe` and `ffprobe.exe`, then add their `bin` directory to your system or user `PATH`. You can also place the files beside `FrameGrabber.exe`; when it is installed under `C:\Program Files`, that folder needs administrator rights to write to.
+## FFmpeg
+
+The installer includes FFmpeg 9.0.2 from the [BtbN FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds/releases/tag/autobuild-2026-10-27-18-38) release `autobuild-2026-10-27-18-38` (the win64 GPL shared build: `ffmpeg.exe`, `ffprobe.exe` and their DLLs). It goes into `C:\Program Files\WarmButter\_Common\FFmpeg\9.0.2-btbn-2026-10-27`, which other Warm Butter apps that use the same build share instead of installing their own copy. Windows counts the apps that use it, and uninstalling the last of them removes it. The folder also holds `FFmpeg-LICENSE.txt` and `FFmpeg-BUILD.txt`, which name the exact archive and its SHA-256.
+
+For a portable copy, install an FFmpeg Windows build that includes both `ffmpeg.exe` and `ffprobe.exe`, then add their `bin` directory to your system or user `PATH`, or place the files beside `FrameGrabber.exe`.
 
 Verify the installation from PowerShell:
 
@@ -119,7 +125,7 @@ ffprobe -version
 
 If either command is not recognized and the tools are not beside FrameGrabber, restart FrameGrabber after updating `PATH`.
 
-On startup, FrameGrabber checks for both tools. If either is missing, it offers to install the Gyan FFmpeg Essentials package (`Gyan.FFmpeg.Essentials`) automatically with `winget`. The installation requires Windows Package Manager to be available and may require restarting FrameGrabber before the refreshed `PATH` is visible.
+On startup, FrameGrabber checks for both tools. If either is missing (for example in a portable copy on a PC without FFmpeg), it offers to install the Gyan FFmpeg Essentials package (`Gyan.FFmpeg.Essentials`) automatically with `winget`. The installation requires Windows Package Manager to be available and may require restarting FrameGrabber before the refreshed `PATH` is visible.
 
 ## Running from source
 
@@ -150,7 +156,7 @@ To build the Windows installer, run:
 .\build-installer.ps1
 ```
 
-This needs the .NET 8 SDK and [Inno Setup 6](https://jrsoftware.org/isinfo.php), and writes `artifacts\FrameGrabber-<version>-Setup.exe`. The installer puts FrameGrabber in `C:\Program Files\WarmButter\FrameGrabber`, adds a Start Menu shortcut (and an optional desktop shortcut), and requires administrator permission. It does not include FFmpeg; FrameGrabber uses the FFmpeg on your `PATH` (or beside the exe), or offers to install it through `winget`. A copy installed by an earlier release in `C:\Program Files\FrameGrabber` is removed when you install over it. Your settings in `%LOCALAPPDATA%\FrameGrabber` are left in place, including after an uninstall.
+This needs the .NET 8 SDK and [Inno Setup 6](https://jrsoftware.org/isinfo.php), and writes `artifacts\FrameGrabber-<version>-Setup.exe`. The installer puts FrameGrabber in `C:\Program Files\WarmButter\FrameGrabber`, adds a Start Menu shortcut (and an optional desktop shortcut), and requires administrator permission. `FrameGrabber.exe` there is a framework-dependent single-file build: it runs on the Microsoft .NET 8 Desktop Runtime in `C:\Program Files\dotnet`, shared with other .NET apps. If no 8.x Desktop Runtime is present, Setup downloads Microsoft's installer from `https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x64.exe` and runs it before installing FrameGrabber (also in `/SILENT` mode, which updates use); if that fails, Setup stops and points to https://dotnet.microsoft.com/download/dotnet/8.0. Setup also installs the shared FFmpeg described under [FFmpeg](#ffmpeg). The script verifies the FFmpeg archive's SHA-256; it reuses the copy in `artifacts\.cache` and downloads it only when that is missing. A copy installed by an earlier release in `C:\Program Files\FrameGrabber` is removed when you install over it. Your settings in `%LOCALAPPDATA%\FrameGrabber` are left in place, including after an uninstall.
 
 - `-Install` installs the new build after compiling it.
 - `-Release` publishes the installer as GitHub release `v<version>`. Commit first, so the tag matches the build.
@@ -175,7 +181,7 @@ To build a fully self-contained executable for your own use, on a Windows build 
 
 The script writes `personal-release\FrameGrabber-v<version>-personal.exe`. The script uses the FFmpeg executables on `PATH`; pass `-FfmpegExe` and `-FfprobeExe` to select other builds. It embeds those binaries at publish time, and Git ignores the resulting executable. The resulting executable is for Windows x64 and is substantially larger than the normal build.
 
-The installed Gyan Essentials build tested for this project identifies itself as GPLv3, statically links many libraries, and uses `--enable-gpl`. The locally bundled executable is for personal use only unless you have resolved FrameGrabber's licensing and the corresponding-source obligations for the exact FFmpeg build. It is not a release artifact. The public release (the installer) includes FrameGrabber without FFmpeg binaries; users can obtain FFmpeg from its distributor. See [FFmpeg's legal guidance](https://ffmpeg.org/legal.html) and [GNU's GPL FAQ](https://www.gnu.org/licenses/gpl-faq.en.html).
+The installed Gyan Essentials build tested for this project identifies itself as GPLv3, statically links many libraries, and uses `--enable-gpl`. The locally bundled executable is for personal use only unless you have resolved FrameGrabber's licensing and the corresponding-source obligations for the exact FFmpeg build. It is not a release artifact. The public release (the installer) installs the unmodified BtbN GPL build described under [FFmpeg](#ffmpeg) as separate programs beside FrameGrabber, with its license and a note naming the exact source build. See [FFmpeg's legal guidance](https://ffmpeg.org/legal.html) and [GNU's GPL FAQ](https://www.gnu.org/licenses/gpl-faq.en.html).
 
 ## Using FrameGrabber
 
@@ -241,6 +247,12 @@ FrameGrabber uses date-based release versions in the format `vYYYY.MM.DD`. If an
 
 ## Version log
 
+### v2026.12.02
+
+- The installer now includes FFmpeg 9.0.2 (BtbN GPL shared build). It goes into `C:\Program Files\WarmButter\_Common\FFmpeg\9.0.2-btbn-2026-10-27`, shared with other Warm Butter apps, and FrameGrabber looks there first. No more `winget` step after installing.
+- The installed `FrameGrabber.exe` now uses the shared Microsoft .NET 8 Desktop Runtime instead of carrying its own, so it is much smaller. Setup installs the runtime first if it is missing. Portable builds are still self-contained.
+- Installing over an earlier release removes any `ffmpeg.exe` or `ffprobe.exe` placed beside `FrameGrabber.exe` in Program Files.
+
 ### v2026.11.16.1
 
 - New app icon, "Lifted Frame": one still lifted out of a stack of frames. The title bar shows the same mark in the accent color.
@@ -297,4 +309,4 @@ FrameGrabber uses date-based release versions in the format `vYYYY.MM.DD`. If an
 
 ## License
 
-FrameGrabber is released under the [MIT License](LICENSE). FFmpeg is not part of FrameGrabber and is covered by its own license.
+FrameGrabber is released under the [MIT License](LICENSE). FFmpeg is not part of FrameGrabber and is covered by its own license; the build the installer includes is GPL (see `FFmpeg-LICENSE.txt` beside it).
