@@ -127,23 +127,23 @@ On startup, FrameGrabber checks for both tools. If either is missing (for exampl
 
 ## Running from source
 
-Clone the repository, open a PowerShell window in the project folder, and run:
+Clone the repository, open a PowerShell window in the repository folder, and run:
 
 ```powershell
-dotnet restore
-dotnet run
+dotnet restore src
+dotnet run --project src
 ```
 
 To create a Release build:
 
 ```powershell
-dotnet publish -c Release --no-restore
+dotnet publish src -c Release --no-restore
 ```
 
 The published executable is written to:
 
 ```text
-bin\Release\net8.0-windows\publish\FrameGrabber.exe
+src\bin\Release\net8.0-windows\publish\FrameGrabber.exe
 ```
 
 ## Installer
@@ -151,7 +151,7 @@ bin\Release\net8.0-windows\publish\FrameGrabber.exe
 To build the Windows installer, run:
 
 ```powershell
-.\build-installer.ps1
+.\scripts\build-installer.ps1
 ```
 
 This needs the .NET 8 SDK and [Inno Setup 6](https://jrsoftware.org/isinfo.php), and writes `artifacts\FrameGrabber-<version>-Setup.exe`. The installer puts FrameGrabber in `C:\Program Files\WarmButter\FrameGrabber`, adds a Start Menu shortcut (and an optional desktop shortcut), and requires administrator permission. `FrameGrabber.exe` there is a framework-dependent single-file build: it runs on the Microsoft .NET 8 Desktop Runtime in `C:\Program Files\dotnet`, shared with other .NET apps. If no 8.x Desktop Runtime is present, Setup downloads Microsoft's installer from `https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x64.exe` and runs it before installing FrameGrabber (also in `/SILENT` mode, which updates use); if that fails, Setup stops and points to https://dotnet.microsoft.com/download/dotnet/8.0. Setup also installs the shared FFmpeg described under [FFmpeg](#ffmpeg). The script verifies the FFmpeg archive's SHA-256; it reuses the copy in `artifacts\.cache` and downloads it only when that is missing. A copy installed by an earlier release in `C:\Program Files\FrameGrabber` is removed when you install over it. Your settings in `%LOCALAPPDATA%\FrameGrabber` are left in place, including after an uninstall.
@@ -166,7 +166,7 @@ This needs the .NET 8 SDK and [Inno Setup 6](https://jrsoftware.org/isinfo.php),
 For an installer-free copy, build a single executable without third-party media binaries by running:
 
 ```powershell
-.\publish-release.ps1
+.\scripts\publish-release.ps1
 ```
 
 This writes `dist\release\FrameGrabber.exe`. It runs without an installed .NET runtime. Put `ffmpeg.exe` and `ffprobe.exe` beside it after obtaining those tools from their distributor, or let FrameGrabber offer to install them through `winget`.
@@ -174,7 +174,7 @@ This writes `dist\release\FrameGrabber.exe`. It runs without an installed .NET r
 To build a fully self-contained executable for your own use, on a Windows build machine with .NET 8 SDK, FFmpeg, and FFprobe installed, run:
 
 ```powershell
-.\publish-portable.ps1
+.\scripts\publish-portable.ps1
 ```
 
 The script writes `personal-release\FrameGrabber-v<version>-personal.exe`. The script uses the FFmpeg executables on `PATH`; pass `-FfmpegExe` and `-FfprobeExe` to select other builds. It embeds those binaries at publish time, and Git ignores the resulting executable. The resulting executable is for Windows x64 and is substantially larger than the normal build.
@@ -226,22 +226,29 @@ Regular SDR sources are exported without tone-mapping. A 10-bit SDR source remai
 ## Project structure
 
 ```text
-FrameGrabber.csproj   WPF/.NET project definition
-App.xaml              Shared colors and control styles
-MainWindow.xaml       Main application layout
-MainWindow.xaml.cs    UI events and application workflow
-MediaService.cs       FFprobe metadata and FFmpeg frame extraction
-Models.cs             Video metadata model
-UpdateService.cs      GitHub release check and update installer launch
-MainWindow.Updates.cs Help menu update item and flow
-installer\            Inno Setup script; build-installer.ps1 builds and releases it
-publish-release.ps1   Single-file executable without FFmpeg (dist\release)
-publish-portable.ps1  Personal single-file build with FFmpeg embedded (personal-release)
+src\                      The app (WPF, .NET 8)
+  FrameGrabber.csproj     Project definition; <Version> lives here
+  App.xaml                Shared colors and control styles
+  MainWindow.xaml         Main application layout
+  MainWindow.xaml.cs      UI events and application workflow
+  MainWindow.Menu.cs      Menu bar, commands and the queue file
+  MainWindow.Look.cs      Backdrop tint, timeline marks and title bar text
+  MainWindow.Updates.cs   Help menu update item and flow
+  SettingsWindow.xaml     Settings dialog
+  ShortcutsWindow.xaml    Keyboard shortcuts sheet (F1)
+  MediaService.cs         FFprobe metadata and FFmpeg frame extraction
+  MediaTools.cs           Finds the FFmpeg tools
+  Models.cs               Video metadata and queue models
+  UpdateService.cs        GitHub release check and update installer launch
+assets\                   Icon artwork; make-icon.ps1 rebuilds the .ico
+installer\                Inno Setup script
+scripts\                  build-installer.ps1, publish-release.ps1, publish-portable.ps1
+docs\screenshots\         README screenshots
 ```
 
 ## Versioning and releases
 
-FrameGrabber uses date-based release versions in the format `vYYYY.MM.DD`. If another release is made on the same date, use a variant suffix such as `v2026.09.12.1`, then `v2026.09.12.2`. The version is set in one place, `<Version>` in `FrameGrabber.csproj`; `build-installer.ps1 -Release` tags `v<Version>`, and the update check compares against it.
+FrameGrabber uses date-based release versions in the format `vYYYY.MM.DD`. If another release is made on the same date, use a variant suffix such as `v2026.09.12.1`, then `v2026.09.12.2`. The version is set in one place, `<Version>` in `src\FrameGrabber.csproj`; `build-installer.ps1 -Release` tags `v<Version>`, and the update check compares against it.
 
 ## Version log
 

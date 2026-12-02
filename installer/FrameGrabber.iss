@@ -4,7 +4,7 @@
 #ifndef PayloadRoot
   #error PayloadRoot must be supplied by build-installer.ps1
 #endif
-; The FFmpeg build shared by installed Warm Butter apps. Keep in step with SharedFfmpegBuild in MediaTools.cs.
+; The FFmpeg build shared by installed Warm Butter apps. Keep in step with SharedFfmpegBuild in src\MediaTools.cs.
 #define FfmpegBuild "9.0.2-btbn-2026-10-27"
 #define SharedFfmpegKey "Software\WarmButter\SharedFiles\FFmpeg\" + FfmpegBuild
 #ifndef FfmpegRoot

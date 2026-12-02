@@ -1,9 +1,14 @@
 $ErrorActionPreference = 'Stop'
-Push-Location $PSScriptRoot
+# The repository root; this script lives in scripts\.
+$root = Split-Path -Parent $PSScriptRoot
+Push-Location $root
 try {
-    dotnet clean FrameGrabber.csproj -c Release -r win-x64 -v:quiet
+    # Clean needs restore data for win-x64, which a plain build or run doesn't create.
+    dotnet restore src\FrameGrabber.csproj -r win-x64 -v:quiet
+    if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed with exit code $LASTEXITCODE" }
+    dotnet clean src\FrameGrabber.csproj -c Release -r win-x64 -v:quiet
     if ($LASTEXITCODE -ne 0) { throw "dotnet clean failed with exit code $LASTEXITCODE" }
-    dotnet publish FrameGrabber.csproj -c Release -r win-x64 --self-contained true `
+    dotnet publish src\FrameGrabber.csproj -c Release -r win-x64 --self-contained true `
         -p:PublishSingleFile=true `
         -p:IncludeNativeLibrariesForSelfExtract=true `
         -p:EnableCompressionInSingleFile=true `

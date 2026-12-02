@@ -6,8 +6,10 @@ param(
   [switch]$Release
 )
 $ErrorActionPreference = 'Stop'
+# The repository root; this script lives in scripts\.
+$root = Split-Path -Parent $PSScriptRoot
 if (!(Test-Path -LiteralPath $Compiler)) { throw "Inno Setup compiler not found: $Compiler" }
-if ($Release -and (& git -C $PSScriptRoot status --porcelain)) { throw 'Commit your changes before releasing, so the release tag matches the build.' }
+if ($Release -and (& git -C $root status --porcelain)) { throw 'Commit your changes before releasing, so the release tag matches the build.' }
 
 # The FFmpeg build shared by installed Warm Butter apps, in Program Files\WarmButter\_Common\FFmpeg\<build>.
 # Every app installs the same files, so the archive, its hash and FFmpeg-BUILD.txt must match the other apps exactly.
@@ -17,11 +19,11 @@ $ffmpegSha256 = 'DBFEF481021A393424C9BD4E588C8D568F0EBBA780C01C63DFCB87C87BE901C
 
 # Returns a folder holding exactly the files the installer puts in the shared FFmpeg folder.
 function Get-SharedFfmpeg {
-  $build = (Select-String -LiteralPath (Join-Path $PSScriptRoot 'MediaTools.cs') -Pattern 'SharedFfmpegBuild = "([^"]+)"').Matches[0].Groups[1].Value
-  if (!(Select-String -LiteralPath (Join-Path $PSScriptRoot 'installer\FrameGrabber.iss') -SimpleMatch "#define FfmpegBuild ""$build""")) {
+  $build = (Select-String -LiteralPath (Join-Path $root 'src\MediaTools.cs') -Pattern 'SharedFfmpegBuild = "([^"]+)"').Matches[0].Groups[1].Value
+  if (!(Select-String -LiteralPath (Join-Path $root 'installer\FrameGrabber.iss') -SimpleMatch "#define FfmpegBuild ""$build""")) {
     throw 'installer\FrameGrabber.iss and MediaTools.cs name different FFmpeg builds.'
   }
-  $cache = Join-Path $PSScriptRoot "artifacts\.cache\ffmpeg-$ffmpegRelease"
+  $cache = Join-Path $root "artifacts\.cache\ffmpeg-$ffmpegRelease"
   $zip = Join-Path $cache $ffmpegArchive
   New-Item -ItemType Directory -Path $cache -Force | Out-Null
   if (!(Test-Path -LiteralPath $zip)) {
@@ -33,8 +35,8 @@ function Get-SharedFfmpeg {
   $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
   if ($hash -ne $ffmpegSha256) { throw "$zip has SHA-256 $hash, expected $ffmpegSha256. Delete it and build again." }
 
-  $extract = Join-Path $PSScriptRoot 'obj\ffmpeg-extract'
-  $stage = Join-Path $PSScriptRoot 'obj\shared-ffmpeg'
+  $extract = Join-Path $root 'obj\ffmpeg-extract'
+  $stage = Join-Path $root 'obj\shared-ffmpeg'
   foreach ($folder in $extract, $stage) { if (Test-Path -LiteralPath $folder) { Remove-Item -LiteralPath $folder -Recurse -Force } }
   Expand-Archive -LiteralPath $zip -DestinationPath $extract
   $root = Join-Path $extract ([IO.Path]::GetFileNameWithoutExtension($ffmpegArchive))
@@ -50,19 +52,19 @@ function Get-SharedFfmpeg {
   $stage
 }
 
-Push-Location $PSScriptRoot
+Push-Location $root
 try {
-  $version = (dotnet msbuild FrameGrabber.csproj -getProperty:Version).Trim()
+  $version = (dotnet msbuild src\FrameGrabber.csproj -getProperty:Version).Trim()
   if ($LASTEXITCODE -ne 0 -or $version -notmatch '^\d{4}\.\d{2}\.\d{2}(\.\d+)?$') { throw "Unexpected version '$version'." }
-  $payload = Join-Path $PSScriptRoot 'obj\installer-payload'
-  dotnet restore FrameGrabber.csproj -r win-x64 -v:quiet
+  $payload = Join-Path $root 'obj\installer-payload'
+  dotnet restore src\FrameGrabber.csproj -r win-x64 -v:quiet
   if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed with exit code $LASTEXITCODE" }
-  dotnet clean FrameGrabber.csproj -c Release -r win-x64 -v:quiet
+  dotnet clean src\FrameGrabber.csproj -c Release -r win-x64 -v:quiet
   if ($LASTEXITCODE -ne 0) { throw "dotnet clean failed with exit code $LASTEXITCODE" }
   if (Test-Path -LiteralPath $payload) { Remove-Item -LiteralPath $payload -Recurse -Force }
   # Framework-dependent: installed copies share the machine-wide .NET 8 Desktop Runtime, which Setup installs when it
   # is missing. Portable builds (publish-release.ps1, publish-portable.ps1) stay self-contained.
-  dotnet publish FrameGrabber.csproj -c Release -r win-x64 --self-contained false `
+  dotnet publish src\FrameGrabber.csproj -c Release -r win-x64 --self-contained false `
     -p:PublishSingleFile=true `
     -p:DebugType=none `
     -o $payload
@@ -70,13 +72,13 @@ try {
   $unexpected = Get-ChildItem -LiteralPath $payload | Where-Object Name -ne 'FrameGrabber.exe'
   if ($unexpected) { throw "Unexpected files in the installer payload: $($unexpected.Name -join ', ')" }
   $ffmpeg = Get-SharedFfmpeg
-  & $Compiler "/DAppVersion=$version" "/DPayloadRoot=$payload" "/DFfmpegRoot=$ffmpeg" (Join-Path $PSScriptRoot 'installer\FrameGrabber.iss')
+  & $Compiler "/DAppVersion=$version" "/DPayloadRoot=$payload" "/DFfmpegRoot=$ffmpeg" (Join-Path $root 'installer\FrameGrabber.iss')
   if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed' }
 }
 finally {
   Pop-Location
 }
-$setup = Join-Path $PSScriptRoot "artifacts\FrameGrabber-$version-Setup.exe"
+$setup = Join-Path $root "artifacts\FrameGrabber-$version-Setup.exe"
 Write-Output "Built $setup (SHA-256 $((Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash))."
 
 if ($Install) {
@@ -92,7 +94,7 @@ if ($Release) {
   $tag = "v$version"
   $notes = "FrameGrabber $version. Install with the Setup.exe below; installed copies offer this release from Help > Update. Setup installs the Microsoft .NET 8 Desktop Runtime if it is missing and the FFmpeg build shared by Warm Butter apps (Program Files\WarmButter\_Common\FFmpeg)."
   # Tag the commit that was built, not whatever the default branch points at.
-  $commit = (& git -C $PSScriptRoot rev-parse HEAD).Trim()
+  $commit = (& git -C $root rev-parse HEAD).Trim()
   & gh release create $tag $setup --repo dgoldwas/FrameGrabber --target $commit --title "FrameGrabber $version" --notes $notes
   if ($LASTEXITCODE -ne 0) { throw "Creating GitHub release $tag failed." }
   Write-Output "Released $tag."

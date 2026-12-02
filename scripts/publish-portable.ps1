@@ -4,7 +4,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$project = $PSScriptRoot
+# The repository root; this script lives in scripts\.
+$root = Split-Path -Parent $PSScriptRoot
+$project = $root
 if (-not $FfmpegExe) {
     $FfmpegExe = (Get-Command ffmpeg.exe -ErrorAction Stop).Source
 }
@@ -17,7 +19,10 @@ foreach ($tool in @($FfmpegExe, $FfprobeExe)) {
     }
 }
 
-dotnet clean (Join-Path $project 'FrameGrabber.csproj') -c Release -r win-x64 -v:quiet
+# Clean needs restore data for win-x64, which a plain build or run doesn't create.
+dotnet restore (Join-Path $project 'src\FrameGrabber.csproj') -r win-x64 -v:quiet
+if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed with exit code $LASTEXITCODE" }
+dotnet clean (Join-Path $project 'src\FrameGrabber.csproj') -c Release -r win-x64 -v:quiet
 if ($LASTEXITCODE -ne 0) { throw "dotnet clean failed with exit code $LASTEXITCODE" }
 
 $staging = Join-Path $project 'obj\portable-tools'
@@ -27,16 +32,16 @@ Copy-Item -LiteralPath $FfprobeExe -Destination (Join-Path $staging 'ffprobe.exe
 
 Push-Location $project
 try {
-    $version = (dotnet msbuild FrameGrabber.csproj -getProperty:Version).Trim()
+    $version = (dotnet msbuild src\FrameGrabber.csproj -getProperty:Version).Trim()
     if ($LASTEXITCODE -ne 0 -or -not $version) { throw 'Could not read the project version' }
     $publishDirectory = 'obj/personal-publish'
-    dotnet publish FrameGrabber.csproj -c Release -r win-x64 --self-contained true `
+    dotnet publish src\FrameGrabber.csproj -c Release -r win-x64 --self-contained true `
         -p:PublishSingleFile=true `
         -p:IncludeNativeLibrariesForSelfExtract=true `
         -p:EnableCompressionInSingleFile=true `
         -p:DebugType=none `
-        -p:FfmpegExe=obj/portable-tools/ffmpeg.exe `
-        -p:FfprobeExe=obj/portable-tools/ffprobe.exe `
+        -p:FfmpegExe=$staging\ffmpeg.exe `
+        -p:FfprobeExe=$staging\ffprobe.exe `
         -o $publishDirectory
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE" }
     $releaseDirectory = Join-Path $project 'personal-release'

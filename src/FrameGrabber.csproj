@@ -11,10 +11,10 @@
     <Version>2026.12.02</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>FrameGrabber</Product>
-    <ApplicationIcon>assets\FrameGrabber.ico</ApplicationIcon>
+    <ApplicationIcon>..\assets\FrameGrabber.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
-    <Resource Include="assets\FrameGrabber.ico" />
+    <Resource Include="..\assets\FrameGrabber.ico" Link="assets\FrameGrabber.ico" />
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
     <EmbeddedResource Include="$(FfmpegExe)" LogicalName="FrameGrabber.Tools.ffmpeg.exe" Condition="'$(FfmpegExe)' != ''" />
