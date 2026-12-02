@@ -21,7 +21,7 @@
 
 Screenshots of a paused player are soft, scaled to your monitor and stuck with whatever overlay the player draws. Opening an editor just to export one frame takes minutes. FrameGrabber does one job: drop in a video, land on the exact frame, and save a native-resolution PNG named after its timecode.
 
-It's made for editors pulling reference frames, creators making thumbnails, archivists cataloguing footage, and anyone who has paused a video and wished the screenshot looked as good as the film.
+It's made for editors pulling reference frames, creators making thumbnails, archivists cataloging footage, and anyone who has paused a video and wished the screenshot looked as good as the film.
 
 ## Why FrameGrabber
 
