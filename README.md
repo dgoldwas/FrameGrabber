@@ -17,7 +17,7 @@
   <a href="#version-log">What's new</a>
 </p>
 
-![FrameGrabber with a frame queue of eight stills, each marked on the timeline](docs/screenshots/hero.png)
+![FrameGrabber on a battle scene from Tears of Steel, with a frame queue of eight stills, each marked on the timeline](docs/screenshots/hero.png)
 
 Screenshots of a paused player are soft, scaled to your monitor and stuck with whatever overlay the player draws. Opening an editor just to export one frame takes minutes. FrameGrabber does one job: drop in a video, land on the exact frame, and save a native-resolution PNG named after its timecode.
 
@@ -32,8 +32,6 @@ It's made for editors pulling reference frames, creators making thumbnails, arch
 **📋 Grab a whole shot list at once.** Queue as many frames as you like. Each one gets a thumbnail, its chapter and a mark on the timeline. Export them all with one click, or save the queue and pick up later.
 
 **🌈 HDR that doesn't look washed out.** HDR10, HLG and Dolby Vision footage is detected and tone-mapped to SDR, so stills from HDR sources look right on any screen and in any document.
-
-![An HDR10 clip tone-mapped to SDR, with its HDR details shown in the side panel](docs/screenshots/hdr.png)
 
 **⌨️ Built for speed.** Every action has a keyboard shortcut. Arrow keys step frames, Ctrl+Enter queues, Ctrl+E exports, and Ctrl+C copies the full-resolution frame straight to the clipboard to paste into Slack, Docs or Photoshop.
 
@@ -64,7 +62,7 @@ It's made for editors pulling reference frames, creators making thumbnails, arch
 
 Free and open source under the [MIT License](LICENSE). Windows 10 or later. See [Requirements](#requirements) for details.
 
-<sub>Demo footage: <a href="https://durian.blender.org/">Sintel</a> trailer, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Shown cropped, with chapter markers added, and as an HDR10 re-encode in the HDR screenshot.</sub>
+<sub>Demo footage: <a href="https://mango.blender.org/">Tears of Steel</a>, © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Shown with chapter markers added.</sub>
 
 ---
 
