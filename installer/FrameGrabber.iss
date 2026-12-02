@@ -6,6 +6,7 @@
 #endif
 ; The FFmpeg build shared by installed Warm Butter apps. Keep in step with SharedFfmpegBuild in MediaTools.cs.
 #define FfmpegBuild "9.0.2-btbn-2026-10-27"
+#define SharedFfmpegKey "Software\WarmButter\SharedFiles\FFmpeg\" + FfmpegBuild
 #ifndef FfmpegRoot
   #error FfmpegRoot must be supplied by build-installer.ps1
 #endif
@@ -46,7 +47,12 @@ Type: files; Name: "{app}\ffprobe.exe"
 ; self-contained single-file exe with the same name, so an upgrade leaves nothing else behind in {app}.
 Source: "{#PayloadRoot}\FrameGrabber.exe"; DestDir: "{app}"; Flags: ignoreversion
 ; Shared with other Warm Butter apps. Windows counts the apps using each file (SharedDLLs); the last uninstall removes it.
-Source: "{#FfmpegRoot}\*"; DestDir: "{autopf}\WarmButter\_Common\FFmpeg\{#FfmpegBuild}"; Flags: sharedfile uninsnosharedfileprompt
+Source: "{#FfmpegRoot}\*"; DestDir: "{autopf}\WarmButter\_Common\FFmpeg\{#FfmpegBuild}"; Flags: sharedfile uninsnosharedfileprompt; Check: CountSharedFfmpeg
+
+
+[Registry]
+; Marks that FrameGrabber is already counted among the apps using this FFmpeg build (see CountSharedFfmpeg).
+Root: HKLM64; Subkey: "{#SharedFfmpegKey}"; ValueType: dword; ValueName: "FrameGrabber"; ValueData: 1; Flags: uninsdeletevalue uninsdeletekeyifempty
 
 [UninstallDelete]
 Type: dirifempty; Name: "{autopf}\WarmButter\_Common\FFmpeg\{#FfmpegBuild}"
@@ -64,6 +70,16 @@ Name: desktopicon; Description: "Create a desktop shortcut"; Flags: unchecked
 Filename: "{app}\FrameGrabber.exe"; Description: "Launch FrameGrabber"; Flags: nowait postinstall skipifsilent
 
 [Code]
+// Windows counts the apps using each shared file, but Inno Setup adds one on every install, so reinstalls and
+// updates would inflate the count and the last uninstall would leave FFmpeg behind. Install (and count) the shared
+// files only the first time FrameGrabber installs this build, or if they have gone missing. Later installs append to the
+// same uninstall log, which keeps that first count, so uninstalling still subtracts exactly one.
+function CountSharedFfmpeg: Boolean;
+begin
+  Result := not RegValueExists(HKLM64, '{#SharedFfmpegKey}', 'FrameGrabber')
+    or not FileExists(ExpandConstant('{autopf}\WarmButter\_Common\FFmpeg\{#FfmpegBuild}\ffmpeg.exe'));
+end;
+
 // The Microsoft .NET 8 Desktop Runtime, shared by every installed Warm Butter .NET app.
 // This section is the same in each of their installers.
 const
