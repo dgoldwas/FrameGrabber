@@ -37,7 +37,7 @@ It's made for editors pulling reference frames, creators making thumbnails, arch
 
 **✨ Looks at home on Windows 11.** A glass interface in light or dark, with seven accent colors. The window even takes a subtle tint from the frame you're on.
 
-![FrameGrabber in the light theme with the Sky accent](docs/screenshots/light.png)
+![FrameGrabber on a canal scene from Tears of Steel, previewing a queued frame](docs/screenshots/canal.png)
 
 <table>
   <tr>
