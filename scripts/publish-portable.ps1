@@ -48,6 +48,7 @@ try {
     New-Item -ItemType Directory -Path $releaseDirectory -Force | Out-Null
     $destination = Join-Path $releaseDirectory "FrameGrabber-v$version-personal.exe"
     Copy-Item -LiteralPath (Join-Path $project "$publishDirectory/FrameGrabber.exe") -Destination $destination -Force
+    & (Join-Path $PSScriptRoot 'prune-installers.ps1') -JustBuilt $destination
     Get-Item -LiteralPath $destination | Select-Object FullName, Length
 }
 finally {
