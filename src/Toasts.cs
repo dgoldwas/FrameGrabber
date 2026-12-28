@@ -16,6 +16,7 @@ namespace FrameGrabber;
 public sealed class ToastHost : StackPanel
 {
     private const int MostWarnings = 3;
+    private const double Right = 16, Bottom = 44, Gap = 8; // the bottom is clear of the status bar
 
     private sealed class Toast(string text, bool sticky, Border card, DispatcherTimer? timer)
     {
@@ -23,6 +24,7 @@ public sealed class ToastHost : StackPanel
         public bool Sticky => sticky;
         public Border Card => card;
         public DispatcherTimer? Timer => timer;
+        public double Height { get; set; }
     }
 
     private readonly List<Toast> _toasts = new();
@@ -32,8 +34,48 @@ public sealed class ToastHost : StackPanel
         Width = 380;
         HorizontalAlignment = HorizontalAlignment.Right;
         VerticalAlignment = VerticalAlignment.Bottom;
-        Margin = new Thickness(0, 0, 16, 44); // clear of the status bar
+        Margin = new Thickness(0, 0, Right, Bottom);
         Panel.SetZIndex(this, 100);
+    }
+
+    /// <summary>
+    /// Keeps toasts off these rows of buttons, wherever resizing or scrolling <paramref name="area"/> puts them. Toasts take
+    /// the lowest place that has room; if none has, older ones wait out of sight until the newer ones are closed.
+    /// </summary>
+    public void KeepClearOf(FrameworkElement area, params FrameworkElement[] rows) => LayoutUpdated += (_, _) => Place(area, rows);
+
+    private void Place(FrameworkElement area, FrameworkElement[] rows)
+    {
+        if (_toasts.Count == 0 || Parent is not FrameworkElement root || !area.IsVisible) return;
+        Rect Bounds(FrameworkElement e) => e.TransformToAncestor(root).TransformBounds(new Rect(e.RenderSize));
+        var seen = Bounds(area);
+        double right = root.ActualWidth - Right, left = right - Width;
+
+        // The free bands between the rows, from the bottom up.
+        var bands = new List<(double Top, double Bottom)>();
+        var floor = root.ActualHeight - Bottom;
+        foreach (var row in rows.Where(r => r.IsVisible).Select(Bounds).OrderByDescending(r => r.Bottom))
+        {
+            if (row.Bottom <= seen.Top || row.Top >= seen.Bottom || row.Right <= left || row.Left >= right) continue;
+            bands.Add((row.Bottom + Gap, floor));
+            floor = Math.Min(floor, row.Top - Gap);
+        }
+        bands.Add((seen.Top, floor));
+
+        foreach (var toast in _toasts.Where(t => t.Card.IsVisible)) toast.Height = toast.Card.ActualHeight + toast.Card.Margin.Top;
+        var all = _toasts.Sum(t => t.Height);
+        var fits = bands.FindIndex(b => b.Bottom - b.Top >= all);
+        var band = fits >= 0 ? bands[fits] : bands.MaxBy(b => b.Bottom - b.Top);
+
+        var used = 0.0;
+        foreach (var toast in Enumerable.Reverse(_toasts))
+        {
+            used += toast.Height;
+            var visibility = used <= band.Bottom - band.Top || toast == _toasts[^1] ? Visibility.Visible : Visibility.Collapsed;
+            if (toast.Card.Visibility != visibility) toast.Card.Visibility = visibility;
+        }
+        var bottom = root.ActualHeight - band.Bottom;
+        if (Math.Abs(Margin.Bottom - bottom) > 0.5) Margin = new Thickness(0, 0, Right, bottom);
     }
 
     /// <summary>What is on show, oldest first.</summary>

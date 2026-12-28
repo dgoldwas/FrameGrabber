@@ -256,7 +256,8 @@ src\                      The app (WPF, .NET 8)
   PreferencesWindow.xaml  Preferences (Ctrl+,)
   ShortcutsWindow.xaml    Keyboard shortcuts sheet (F1)
   Dialogs.cs              Questions and messages
-  Toasts.cs               News at the bottom right
+  Toasts.cs               News at the bottom right, clear of the export buttons
+  TransportRow.cs         Wraps the buttons under the timeline
   WindowPlacement.cs      Remembers where each window was
   MediaService.cs         FFprobe metadata and FFmpeg frame extraction
   MediaTools.cs           Finds the FFmpeg tools
@@ -283,6 +284,7 @@ FrameGrabber uses date-based release versions in the format `vYYYY.MM.DD`. If an
 - FrameGrabber remembers where each window was, its size and whether it was maximized.
 - A timecode that can't be read is explained under its field.
 - The bottom corners of the main panels are no longer cut off.
+- In a narrow window the step and chapter buttons are no longer cut off: the jump, queue and export buttons move to a line of their own.
 
 ### v2026.12.02
 

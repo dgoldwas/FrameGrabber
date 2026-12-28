@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace FrameGrabber.Tests;
 
@@ -73,6 +74,102 @@ public sealed class MainWindowTests(Ui ui)
         Call(window, "EndProgress");
         Call(window, "ShowNews", "Exported 2 queued frames", null!, false);
         Assert.Equal((standing, "Exported 2 queued frames"), (status.Text, Assert.Single(toasts.Texts)));
+    });
+
+    public static TheoryData<double, double> Sizes => new() { { 760, 560 }, { 860, 700 }, { 979, 600 }, { 980, 560 }, { 1000, 700 }, { 1100, 640 }, { 1160, 700 }, { 1240, 840 }, { 1600, 900 } };
+
+    private static MainWindow Sized(double width, double height)
+    {
+        var window = new MainWindow();
+        window.Show();
+        (window.Width, window.Height) = (width, height); // after it opened where the last test left it
+        Ui.Named<StackPanel>(window, "TransportPanel").IsEnabled = true;
+        Ui.Named<ComboBox>(window, "ChapterPicker").ItemsSource = new[] { new { Title = "A chapter with quite a long name, to make its picker as wide as it gets" } };
+        Ui.Named<ComboBox>(window, "ChapterPicker").SelectedIndex = 0;
+        Ui.Named<Border>(window, "ChapterBar").Visibility = Visibility.Visible;
+        Ui.Settle();
+        Assert.Equal(width, window.ActualWidth, 1.0);
+        Assert.Equal(height, window.ActualHeight, 1.0);
+        return window;
+    }
+
+    private static Rect Bounds(FrameworkElement element, Visual root) => element.TransformToAncestor(root).TransformBounds(new Rect(element.RenderSize));
+
+    [Theory]
+    [MemberData(nameof(Sizes))]
+    public void Every_transport_button_is_whole_at_every_size(double width, double height) => ui.Run(() =>
+    {
+        var window = Sized(width, height);
+        var row = Ui.Named<TransportRow>(window, "TransportControls");
+        var controls = Ui.All<Control>(row).Where(c => c is Button or ComboBox or TextBox && c.TemplatedParent is null).ToList();
+        Assert.Equal(13, controls.Count);
+        foreach (var control in controls)
+        {
+            // Whole in every panel around it, since any of them may clip.
+            for (var parent = VisualTreeHelper.GetParent(control); parent != VisualTreeHelper.GetParent(row); parent = VisualTreeHelper.GetParent(parent))
+            {
+                var around = (FrameworkElement)parent;
+                var whole = new Rect(-0.5, -0.5, around.ActualWidth + 1, around.ActualHeight + 1);
+                Assert.True(whole.Contains(Bounds(control, around)), $"{control} {control.ToolTip}: {Bounds(control, around)} in {around} {whole}");
+            }
+            foreach (var other in controls.Where(c => c != control))
+            {
+                var shared = Rect.Intersect(Bounds(control, row), Bounds(other, row));
+                Assert.True(shared.IsEmpty || shared.Width < 0.5 || shared.Height < 0.5, $"{control} overlaps {other}");
+            }
+        }
+    });
+
+    [Theory]
+    [InlineData(1240, true)]
+    [InlineData(1000, false)]
+    public void The_export_buttons_stay_beside_the_steps_while_there_is_room(double width, bool beside) => ui.Run(() =>
+    {
+        var window = Sized(width, 840);
+        var row = Ui.Named<TransportRow>(window, "TransportControls");
+        var export = Bounds(Ui.Named<Button>(window, "ExportButton"), row);
+        Assert.Equal(row.ActualWidth, export.Right, 1.0);
+        Assert.Equal(beside, export.Top < 1);
+    });
+
+    [Theory]
+    [MemberData(nameof(Sizes))]
+    public void Toasts_never_cover_the_export_buttons(double width, double height) => ui.Run(() =>
+    {
+        var window = Sized(width, height);
+        var root = (FrameworkElement)window.Content;
+        var toasts = Ui.Named<ToastHost>(window, "Toasts");
+        var scroller = Ui.Named<ScrollViewer>(window, "BodyScroller");
+        void Check()
+        {
+            for (var at = 0.0; ; at += 20)
+            {
+                scroller.ScrollToVerticalOffset(at);
+                Ui.Settle();
+                var cards = toasts.Children.OfType<Border>().Where(c => c.IsVisible).Select(c => Bounds(c, root)).ToList();
+                Assert.NotEmpty(cards);
+                foreach (var card in cards)
+                {
+                    foreach (var name in new[] { "ExportButton", "ExportAllButton", "AddQueueButton" })
+                        Assert.False(card.IntersectsWith(Bounds(Ui.Named<Button>(window, name), root)), $"{name} is covered at scroll {at}");
+                    Assert.True(card.Top >= 40 && card.Bottom <= root.ActualHeight - 43.5, $"{card} at scroll {at}");
+                }
+                if (at >= scroller.ScrollableHeight) return;
+            }
+        }
+        Call(window, "ShowNews", "Exported Sample.png", null!, false);
+        Check();
+        var words = string.Concat(Enumerable.Repeat("Something went wrong while saving this frame. ", 12));
+        foreach (var n in new[] { "1", "2", "3" }) Call(window, "ShowNews", words + n, "Export failed", true);
+        Check();
+        // Older warnings that had no room come back once the newer ones are closed.
+        while (toasts.Texts.Count > 1)
+        {
+            var newest = toasts.Children.OfType<Border>().Last();
+            Ui.Click(Ui.All<Button>(newest).Single(b => AutomationProperties.GetName(b) == "Dismiss"));
+            Ui.Settle();
+            Assert.True(toasts.Children.OfType<Border>().Last().IsVisible);
+        }
     });
 
     [Fact]

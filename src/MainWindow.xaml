@@ -170,11 +170,7 @@
                 <TextBlock x:Name="QueueLegend" Text="◆ queued frame" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Right" Visibility="Collapsed" />
               </Grid>
 
-              <Grid Margin="0,10,0,0">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*" />
-                  <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+              <local:TransportRow x:Name="TransportControls" Margin="0,10,0,0">
                 <WrapPanel VerticalAlignment="Center">
                   <Border Style="{StaticResource SegmentGroup}" Margin="0,0,10,4">
                     <StackPanel Orientation="Horizontal">
@@ -208,8 +204,8 @@
                     </StackPanel>
                   </Border>
                 </WrapPanel>
-                <StackPanel Grid.Column="1" VerticalAlignment="Top">
-                  <StackPanel Orientation="Horizontal">
+                <StackPanel VerticalAlignment="Top">
+                  <StackPanel x:Name="FrameActions" Orientation="Horizontal">
                     <TextBlock Text="Jump to" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                     <TextBox x:Name="TimeInput" Width="124" FontFamily="{StaticResource MonoFont}" Text="00:00:00.00" KeyDown="TimeInput_KeyDown" ToolTip="HH:MM:SS.frames, or a number of seconds. Press Enter. (Ctrl+G)" />
                     <Button Content="Go" Click="Go_Click" Margin="8,0,0,0" ToolTip="Jump to this timecode (Enter)" />
@@ -228,7 +224,7 @@
                   </StackPanel>
                   <TextBlock x:Name="JumpProblem" Foreground="{DynamicResource DangerTextBrush}" FontSize="12" Margin="52,4,0,0" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
                 </StackPanel>
-              </Grid>
+              </local:TransportRow>
             </StackPanel>
           </Grid>
         </Border>
@@ -318,7 +314,7 @@
                 </ListBox>
                 <TextBlock x:Name="QueueEmpty" Text="Nothing queued yet. Find a frame, then add it with Queue or Ctrl+Enter." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16" IsHitTestVisible="False" />
               </Grid>
-              <DockPanel Grid.Row="2" Margin="6,0" LastChildFill="False">
+              <DockPanel x:Name="QueueActions" Grid.Row="2" Margin="6,0" LastChildFill="False">
                 <Button Content="Clear" Command="{x:Static local:FrameCommands.ClearQueue}" Style="{StaticResource QuietButton}" ToolTip="Remove every queued frame" />
                 <Button x:Name="ExportAllButton" DockPanel.Dock="Right" Content="Export all" Command="{x:Static local:FrameCommands.ExportAll}" Style="{StaticResource PrimaryButton}" ToolTip="Save every queued frame as a PNG (Ctrl+Shift+E)" />
               </DockPanel>
