@@ -59,7 +59,7 @@ public partial class MainWindow
         if (video is not { } v || v.Duration.TotalSeconds <= 0 || TimelineMarks.ActualWidth <= 0) return;
 
         // The thumb's centre runs from half its width in from each end, so the marks do too.
-        const double inset = 9;
+        const double inset = 7;
         var span = Math.Max(TimelineMarks.ActualWidth - inset * 2, 1);
         var middle = TimelineMarks.ActualHeight / 2;
         double X(TimeSpan t) => inset + Math.Clamp(t.TotalSeconds / v.Duration.TotalSeconds, 0, 1) * span;

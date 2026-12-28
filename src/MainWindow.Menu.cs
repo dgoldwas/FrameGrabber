@@ -30,7 +30,7 @@ public static class FrameCommands
     public static readonly RoutedUICommand ClearQueue = Make("Clear the queue");
     public static readonly RoutedUICommand CopyFrame = Make("Copy frame", new KeyGesture(Key.C, ModifierKeys.Control, "Ctrl+C"));
     public static readonly RoutedUICommand CopyTimecode = Make("Copy timecode", new KeyGesture(Key.C, ModifierKeys.Control | ModifierKeys.Shift, "Ctrl+Shift+C"));
-    public static readonly RoutedUICommand Settings = Make("Settings", new KeyGesture(Key.OemComma, ModifierKeys.Control, "Ctrl+,"));
+    public static readonly RoutedUICommand Preferences = Make("Preferences", new KeyGesture(Key.OemComma, ModifierKeys.Control, "Ctrl+,"));
 
     public static readonly RoutedUICommand GoToTimecode = Make("Go to timecode", new KeyGesture(Key.G, ModifierKeys.Control, "Ctrl+G"));
     public static readonly RoutedUICommand PreviousFrame = Make("Previous frame");
@@ -106,16 +106,16 @@ public partial class MainWindow
         TransportPanel.IsEnabled = false;
         ShowTitle();
         UpdateQueueChrome();
-        StatusText.Text = "Drop a video anywhere, or choose File › Open video.";
+        ShowStatus(Welcome);
     }
 
     /// <summary>Offers to save a queue with unsaved changes before it is closed. False means stay: Cancel, or the save didn't happen.</summary>
     private bool ConfirmDiscard()
     {
         if (!QueueUnsaved) return true;
-        var answer = System.Windows.MessageBox.Show(this, "Save the frame queue before closing it?", "FrameGrabber", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
-        if (answer == MessageBoxResult.Cancel) return false;
-        if (answer == MessageBoxResult.No) return true;
+        var answer = Dialogs.Choose(this, "Save the frame queue?", "The queue has changes that aren't saved yet. Closing it without saving loses them.", "Save", "Don't save");
+        if (answer < 0) return false;
+        if (answer == 1) return true;
         SaveQueue(saveAs: false);
         return !QueueUnsaved;
     }
@@ -182,7 +182,7 @@ public partial class MainWindow
         Bind(FrameCommands.ClearQueue, () => ClearQueue_Click(this, new RoutedEventArgs()), () => queue.Count > 0);
         Bind(FrameCommands.CopyFrame, async () => await CopyFrame(), loaded);
         Bind(FrameCommands.CopyTimecode, CopyTimecode, loaded);
-        Bind(FrameCommands.Settings, ShowSettings);
+        Bind(FrameCommands.Preferences, ShowPreferences);
 
         Bind(FrameCommands.GoToTimecode, () => { TimeInput.Focus(); TimeInput.SelectAll(); }, loaded);
         Bind(FrameCommands.PreviousFrame, async () => await StepFrame(-1), loaded);
@@ -229,7 +229,7 @@ public partial class MainWindow
             item.Timecode = timecode;
             queue.Add(item);
         }
-        StatusText.Text = $"{(redo ? "Redid" : "Undid")} {step.Label}";
+        ShowNews($"{(redo ? "Redid" : "Undid")} {step.Label}");
     }
 
     private void RemoveQueued(QueueItem item)
@@ -294,11 +294,11 @@ public partial class MainWindow
         {
             File.WriteAllText(queuePath, System.Text.Json.JsonSerializer.Serialize(new { Video = video?.FilePath, Timecodes = queue.Select(x => x.Timecode) }, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
             MarkQueueSaved();
-            StatusText.Text = $"Saved the queue to {Path.GetFileName(queuePath)}";
+            ShowNews($"Saved the queue to {Path.GetFileName(queuePath)}");
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show(this, ex.Message, "Couldn't save the queue", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ShowNews(ex.Message, "Couldn't save the queue", warning: true);
         }
     }
 
@@ -310,7 +310,7 @@ public partial class MainWindow
         var tmp = Path.Combine(Path.GetTempPath(), $"framegrabber-copy-{Guid.NewGuid():N}.png");
         try
         {
-            StatusText.Text = "Copying frame…";
+            ShowProgress("Copying frame…");
             await Task.Run(() => media.Extract(current.FilePath, TimeOfFrame(frame), tmp, null, current.IsHdr));
             var bytes = await File.ReadAllBytesAsync(tmp);
             var image = DecodePng(bytes);
@@ -319,14 +319,15 @@ public partial class MainWindow
             // Apps that understand PNG keep its exact pixels; the rest take the bitmap.
             data.SetData("PNG", new MemoryStream(bytes));
             System.Windows.Clipboard.SetDataObject(data, true);
-            StatusText.Text = $"Copied {FormatFrameIndex(frame)} ({current.Width} × {current.Height})";
+            ShowNews($"Copied {FormatFrameIndex(frame)} ({current.Width} × {current.Height})");
         }
         catch (Exception ex)
         {
-            StatusText.Text = "Couldn't copy the frame: " + ex.Message;
+            ShowNews(ex.Message, "Couldn't copy the frame", warning: true);
         }
         finally
         {
+            EndProgress();
             try { File.Delete(tmp); } catch { }
         }
     }
@@ -337,30 +338,50 @@ public partial class MainWindow
         try
         {
             System.Windows.Clipboard.SetText(timecode);
-            StatusText.Text = $"Copied {timecode}";
+            ShowNews($"Copied {timecode}");
         }
         catch (Exception ex)
         {
-            StatusText.Text = "Couldn't copy the timecode: " + ex.Message;
+            ShowNews(ex.Message, "Couldn't copy the timecode", warning: true);
         }
     }
 
-    private void ShowSettings() => new SettingsWindow(this) { Owner = this }.ShowDialog();
+    private PreferencesWindow? preferences;
+
+    private void ShowPreferences()
+    {
+        preferences = new PreferencesWindow(App.Settings, folder, SetExportFolder) { Owner = this };
+        preferences.ShowDialog();
+        preferences = null;
+    }
+
+    /// <summary>
+    /// Call before closing FrameGrabber. An update can finish downloading while Preferences is open; this closes it, after asking
+    /// about changes in it that aren't saved. False means the user chose to stay.
+    /// </summary>
+    internal bool FinishPreferences() => preferences is not { IsVisible: true } open || open.TryFinish();
 
     private void About_Click(object s, RoutedEventArgs e) =>
-        System.Windows.MessageBox.Show(this, $"FrameGrabber {UpdateService.CurrentVersion}\n\nPrecision stills from motion.\nDeveloped by Warm Butter Design.", "About FrameGrabber", MessageBoxButton.OK, MessageBoxImage.Information);
+        Dialogs.Tell(this, $"FrameGrabber {UpdateService.CurrentVersion}", "Precision stills from motion.\nDeveloped by Warm Butter Design.");
 
-    /// <summary>Asks for a new export folder and remembers it. Returns whether it changed.</summary>
-    internal bool ChooseExportFolder()
+    private void ChooseExportFolder()
     {
-        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Choose where PNGs are saved", InitialDirectory = folder };
-        if (dialog.ShowDialog(this) != true) return false;
-        folder = dialog.FolderName;
+        if (AskExportFolder(this, folder) is { } chosen) SetExportFolder(chosen);
+    }
+
+    /// <summary>Asks for an export folder, starting at the current one. Null when canceled.</summary>
+    internal static string? AskExportFolder(Window owner, string current)
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Choose where PNGs are saved", InitialDirectory = current };
+        return dialog.ShowDialog(owner) == true ? dialog.FolderName : null;
+    }
+
+    /// <summary>Exports go to <paramref name="chosen"/> from now on, after a restart too.</summary>
+    private void SetExportFolder(string chosen)
+    {
+        folder = chosen;
         FolderText.Text = folder;
         App.Settings.ExportFolder = folder;
         App.Settings.Save();
-        return true;
     }
-
-    internal string ExportFolder => folder;
 }

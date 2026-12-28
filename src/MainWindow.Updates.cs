@@ -9,8 +9,8 @@ public partial class MainWindow
     private readonly DispatcherTimer updateTimer = new() { Interval = TimeSpan.FromHours(6) };
     private readonly CancellationTokenSource updateLifetime = new();
     private AvailableUpdate? availableUpdate;
-    private string? pendingUpdateSetup;
-    private string? pendingUpdateVersion;
+    // The installer is waiting for FrameGrabber to close, so closing asks nothing more about the queue.
+    private bool updateStarted;
     private bool updateBusy;
 
     private void StartUpdateChecks()
@@ -20,16 +20,17 @@ public partial class MainWindow
         {
             updateTimer.Stop();
             updateLifetime.Cancel();
-            LaunchPendingUpdate();
         };
+        if (App.Hosted) return;
         if (UpdateService.TakeLastResult() is { } result)
         {
             if (result.StartsWith("failed", StringComparison.OrdinalIgnoreCase))
-                StatusText.Text = $"The last update didn't install ({result["failed: ".Length..]}). Check for updates to try again.";
+                ShowNews($"{result["failed: ".Length..]}\n\nCheck for updates to try again.", "The last update didn't install", warning: true);
             else if (result.StartsWith("installed", StringComparison.OrdinalIgnoreCase))
-                StatusText.Text = $"Updated to FrameGrabber {UpdateService.CurrentVersion}.";
+                ShowNews($"Updated to FrameGrabber {UpdateService.CurrentVersion}.");
         }
 
+        if (AppPaths.IsThrowaway) return;
         updateTimer.Tick += async (_, _) => await CheckForUpdateAsync(manual: false);
         updateTimer.Start();
         // Let the window open first; the check is a single small request.
@@ -64,26 +65,27 @@ public partial class MainWindow
 
     private async Task CheckForUpdateAsync(bool manual)
     {
-        if (updateBusy || pendingUpdateSetup != null) return;
+        if (updateBusy || updateStarted) return;
         updateBusy = true;
-        if (manual) StatusText.Text = "Checking for updates…";
+        if (manual) ShowProgress("Checking for updates…");
         try
         {
             availableUpdate = await UpdateService.CheckAsync(updateLifetime.Token);
             ShowVersion();
             if (manual && availableUpdate is null)
-                StatusText.Text = $"FrameGrabber is up to date (version {UpdateService.CurrentVersion}).";
+                ShowNews($"FrameGrabber is up to date (version {UpdateService.CurrentVersion}).");
         }
         catch (OperationCanceledException) when (updateLifetime.IsCancellationRequested) { }
         catch (Exception ex)
         {
             // Offline or GitHub unavailable: automatic checks try again later.
-            if (manual) StatusText.Text = "Couldn't check for updates: " + ex.Message;
+            if (manual) ShowNews(ex.Message, "Couldn't check for updates", warning: true);
             return;
         }
         finally
         {
             updateBusy = false;
+            if (manual) EndProgress();
         }
 
         if (manual && availableUpdate is not null) await InstallUpdateAsync();
@@ -93,48 +95,47 @@ public partial class MainWindow
     {
         if (availableUpdate is not { } update || updateBusy) return;
         var size = update.Size > 0 ? $" ({update.Size / 1048576.0:N0} MB)" : "";
-        var answer = System.Windows.MessageBox.Show(this,
+        var answer = Dialogs.Choose(this, "Update FrameGrabber",
             $"FrameGrabber {update.Version} is available. You have {UpdateService.CurrentVersion}.\n\nDownload it{size} and install it now? FrameGrabber will close, Windows will ask for permission to install, and FrameGrabber will open again when the update is done. FrameGrabber offers to save a changed frame queue first.",
-            "Update FrameGrabber", MessageBoxButton.OKCancel, MessageBoxImage.Information);
+            "Download and install");
         // Asked now rather than as the window closes, so the download isn't wasted on a Cancel.
-        if (answer != MessageBoxResult.OK || !ConfirmDiscard()) return;
+        if (answer != 0 || !ConfirmDiscard()) return;
 
         updateBusy = true;
         UpdateMenuItem.IsEnabled = false;
         try
         {
-            var progress = new Progress<double>(p => StatusText.Text = $"Downloading FrameGrabber {update.Version}… {p:P0}");
-            pendingUpdateSetup = await UpdateService.DownloadAsync(update, progress, updateLifetime.Token);
-            pendingUpdateVersion = update.Version;
-            StatusText.Text = "Installing…";
-            // Closed hands the installer to the helper once the window is gone.
+            var progress = new Progress<double>(p => { if (updateBusy) ShowProgress($"Downloading FrameGrabber {update.Version}… {p:P0}"); });
+            var setup = await UpdateService.DownloadAsync(update, progress, updateLifetime.Token);
+            // Preferences may have been opened during the download.
+            if (!FinishPreferences())
+            {
+                ShowNews($"FrameGrabber {update.Version} wasn't installed. Help › Update to {update.Version} offers it again.");
+                return;
+            }
+            try
+            {
+                // The helper waits for this window to be gone before it runs the installer.
+                UpdateService.LaunchInstallerAfterExit(setup, update.Version);
+            }
+            catch (Exception ex)
+            {
+                ShowNews($"{ex.Message}\n\nRun {setup} to install it.", "The update couldn't be started", warning: true);
+                return;
+            }
+            updateStarted = true;
             Close();
         }
         catch (OperationCanceledException) when (updateLifetime.IsCancellationRequested) { }
         catch (Exception ex)
         {
-            pendingUpdateSetup = null;
-            UpdateMenuItem.IsEnabled = true;
-            ShowVersion();
-            StatusText.Text = "The update couldn't be downloaded: " + ex.Message;
+            ShowNews(ex.Message, "The update couldn't be downloaded", warning: true);
         }
         finally
         {
             updateBusy = false;
-        }
-    }
-
-    /// <summary>Called as the window closes: hands a downloaded update to the installer helper.</summary>
-    private void LaunchPendingUpdate()
-    {
-        if (pendingUpdateSetup == null) return;
-        try
-        {
-            UpdateService.LaunchInstallerAfterExit(pendingUpdateSetup, pendingUpdateVersion ?? "");
-        }
-        catch (Exception ex)
-        {
-            System.Windows.MessageBox.Show($"The update couldn't be started: {ex.Message}\n\nRun {pendingUpdateSetup} to install it.", "FrameGrabber", MessageBoxButton.OK, MessageBoxImage.Warning);
+            UpdateMenuItem.IsEnabled = true;
+            EndProgress();
         }
     }
 }

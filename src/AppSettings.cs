@@ -3,15 +3,14 @@ using System.Text.Json;
 
 namespace FrameGrabber;
 
-/// <summary>What FrameGrabber remembers between launches, kept per Windows user in %LOCALAPPDATA%\FrameGrabber\settings.json.</summary>
+/// <summary>What FrameGrabber remembers between launches, kept per Windows user in %LOCALAPPDATA%\FrameGrabber\settings.json (see <see cref="AppPaths"/>).</summary>
 public sealed class AppSettings
 {
     public string Theme { get; set; } = "Dark";
     public string Accent { get; set; } = "Butter";
     public string? ExportFolder { get; set; }
 
-    static string Directory => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FrameGrabber");
-    static string FilePath => Path.Combine(Directory, "settings.json");
+    static string FilePath => Path.Combine(AppPaths.Data, "settings.json");
 
     public static AppSettings Load()
     {
@@ -28,7 +27,7 @@ public sealed class AppSettings
         // Earlier versions kept only the export folder, in a file of its own.
         if (settings.ExportFolder is null)
         {
-            var legacy = Path.Combine(Directory, "export-folder.txt");
+            var legacy = Path.Combine(AppPaths.Data, "export-folder.txt");
             try
             {
                 if (File.Exists(legacy)) settings.ExportFolder = File.ReadAllText(legacy).Trim();
@@ -42,7 +41,7 @@ public sealed class AppSettings
     {
         try
         {
-            System.IO.Directory.CreateDirectory(Directory);
+            Directory.CreateDirectory(AppPaths.Data);
             File.WriteAllText(FilePath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
         }
         catch { }

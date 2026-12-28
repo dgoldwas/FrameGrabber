@@ -33,7 +33,7 @@ public static class UpdateService
     public static string InstalledPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "WarmButter", "FrameGrabber", "FrameGrabber.exe");
 
     /// <summary>Where the downloaded installer and the helper that runs it are kept.</summary>
-    public static string WorkDirectory => Path.Combine(Path.GetTempPath(), "FrameGrabber-Update");
+    public static string WorkDirectory => AppPaths.Updates;
 
     /// <summary>The installer helper writes the outcome here so the next launch can report a failed update.</summary>
     public static string ResultPath => Path.Combine(WorkDirectory, "last-result.txt");

@@ -24,7 +24,7 @@ public static class WindowFrame
     const int WM_NCMOUSELEAVE = 0x02A2;
     const int HTMAXBUTTON = 9;
 
-    public static void Attach(Window window, FrameworkElement root, Button? minimize, Button? maximize, Button close, double captionHeight)
+    public static void Attach(Window window, FrameworkElement root, Button? minimize, Button? maximize, Button? close, double captionHeight)
     {
         WindowChrome.SetWindowChrome(window, new WindowChrome
         {
@@ -37,7 +37,7 @@ public static class WindowFrame
 
         if (minimize is not null) minimize.Click += (_, _) => window.WindowState = WindowState.Minimized;
         if (maximize is not null) maximize.Click += (_, _) => ToggleMaximized(window);
-        close.Click += (_, _) => window.Close();
+        if (close is not null) close.Click += (_, _) => window.Close();
 
         void Pad()
         {
@@ -47,6 +47,23 @@ public static class WindowFrame
         }
 
         window.StateChanged += (_, _) => Pad();
+        // A window sized to its content is measured with the standard Windows frame before the chrome above removes it,
+        // which leaves an unpainted (black) strip along its right and bottom edges. Measuring again once shown fits it.
+        if (window.SizeToContent != SizeToContent.Manual)
+            window.ContentRendered += (_, _) =>
+            {
+                double width = window.ActualWidth, height = window.ActualHeight;
+                var fit = window.SizeToContent;
+                window.SizeToContent = SizeToContent.Manual;
+                window.SizeToContent = fit;
+                window.UpdateLayout();
+                // Stay centred where it opened.
+                if (window.WindowStartupLocation != WindowStartupLocation.Manual)
+                {
+                    window.Left += (width - window.ActualWidth) / 2;
+                    window.Top += (height - window.ActualHeight) / 2;
+                }
+            };
         window.SourceInitialized += (_, _) =>
         {
             Pad();

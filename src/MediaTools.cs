@@ -39,9 +39,7 @@ internal static class MediaTools
             return File.Exists(adjacent) ? adjacent : name;
         }
 
-        var directory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "FrameGrabber", "tools", Assembly.ManifestModule.ModuleVersionId.ToString("N"));
+        var directory = Path.Combine(AppPaths.Data, "tools", Assembly.ManifestModule.ModuleVersionId.ToString("N"));
         var destination = Path.Combine(directory, fileName);
         if (File.Exists(destination)) return destination;
 

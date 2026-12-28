@@ -66,7 +66,7 @@
           <MenuItem Header="_Copy frame" Command="{x:Static local:FrameCommands.CopyFrame}" />
           <MenuItem Header="Copy _timecode" Command="{x:Static local:FrameCommands.CopyTimecode}" />
           <Separator />
-          <MenuItem Header="_Settings…" Command="{x:Static local:FrameCommands.Settings}" />
+          <MenuItem Header="_Preferences…" Command="{x:Static local:FrameCommands.Preferences}" />
         </MenuItem>
         <MenuItem Header="_Navigate">
           <MenuItem Header="_Go to timecode…" Command="{x:Static local:FrameCommands.GoToTimecode}" />
@@ -105,8 +105,8 @@
       </StackPanel>
     </Grid>
 
-    <ScrollViewer x:Name="BodyScroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="Transparent">
-      <Grid x:Name="ContentGrid" Margin="14,6,14,0" MinHeight="{Binding ViewportHeight, ElementName=BodyScroller}">
+    <ScrollViewer x:Name="BodyScroller" Grid.Row="1" Margin="0,6,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="Transparent">
+      <Grid x:Name="ContentGrid" Margin="14,0" MinHeight="{Binding ViewportHeight, ElementName=BodyScroller}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
           <ColumnDefinition x:Name="SideColumn" Width="356" />
@@ -201,29 +201,32 @@
                       <Button Command="{x:Static local:FrameCommands.PreviousChapter}" Style="{StaticResource SegmentButton}" Padding="8,0" ToolTip="Previous chapter (PgUp)">
                         <Path Style="{StaticResource Icon}" Data="M17,6 L11,12 L17,18 M7,6 V18" />
                       </Button>
-                      <ComboBox x:Name="ChapterPicker" MinWidth="128" MaxWidth="240" DisplayMemberPath="Title" SelectionChanged="ChapterPicker_SelectionChanged" ToolTip="Jump to a chapter" />
+                      <ComboBox x:Name="ChapterPicker" Style="{StaticResource SegmentComboBox}" MinWidth="128" MaxWidth="240" DisplayMemberPath="Title" SelectionChanged="ChapterPicker_SelectionChanged" ToolTip="Jump to a chapter" />
                       <Button Command="{x:Static local:FrameCommands.NextChapter}" Style="{StaticResource SegmentButton}" Padding="8,0" ToolTip="Next chapter (PgDn)">
                         <Path Style="{StaticResource Icon}" Data="M7,6 L13,12 L7,18 M17,6 V18" />
                       </Button>
                     </StackPanel>
                   </Border>
                 </WrapPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
-                  <TextBlock Text="Jump to" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                  <TextBox x:Name="TimeInput" Width="124" Text="00:00:00.00" KeyDown="TimeInput_KeyDown" ToolTip="HH:MM:SS.frames, or a number of seconds. Press Enter. (Ctrl+G)" />
-                  <Button Content="Go" Click="Go_Click" Margin="8,0,0,0" ToolTip="Jump to this timecode (Enter)" />
-                  <Button x:Name="AddQueueButton" Command="{x:Static local:FrameCommands.AddFrame}" Margin="8,0,0,0" ToolTip="Queue the frame you are previewing (Ctrl+Enter)">
-                    <StackPanel Orientation="Horizontal">
-                      <Path Style="{StaticResource Icon}" Data="M12,5 V19 M5,12 H19" Margin="0,0,6,0" />
-                      <TextBlock Text="Queue" />
-                    </StackPanel>
-                  </Button>
-                  <Button x:Name="ExportButton" Command="{x:Static local:FrameCommands.ExportFrame}" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" ToolTip="Save this frame as a full-resolution PNG (Ctrl+E)">
-                    <StackPanel Orientation="Horizontal">
-                      <Path Style="{StaticResource Icon}" Data="M12,4 V15 M7,10 L12,15 L17,10 M5,20 H19" Margin="0,0,6,0" />
-                      <TextBlock Text="Export PNG" />
-                    </StackPanel>
-                  </Button>
+                <StackPanel Grid.Column="1" VerticalAlignment="Top">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Jump to" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBox x:Name="TimeInput" Width="124" FontFamily="{StaticResource MonoFont}" Text="00:00:00.00" KeyDown="TimeInput_KeyDown" ToolTip="HH:MM:SS.frames, or a number of seconds. Press Enter. (Ctrl+G)" />
+                    <Button Content="Go" Click="Go_Click" Margin="8,0,0,0" ToolTip="Jump to this timecode (Enter)" />
+                    <Button x:Name="AddQueueButton" Command="{x:Static local:FrameCommands.AddFrame}" Margin="8,0,0,0" ToolTip="Queue the frame you are previewing (Ctrl+Enter)">
+                      <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource Icon}" Data="M12,5 V19 M5,12 H19" Margin="0,0,6,0" />
+                        <TextBlock Text="Queue" />
+                      </StackPanel>
+                    </Button>
+                    <Button x:Name="ExportButton" Command="{x:Static local:FrameCommands.ExportFrame}" Style="{StaticResource PrimaryButton}" Margin="8,0,0,0" ToolTip="Save this frame as a full-resolution PNG (Ctrl+E)">
+                      <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource Icon}" Data="M12,4 V15 M7,10 L12,15 L17,10 M5,20 H19" Margin="0,0,6,0" />
+                        <TextBlock Text="Export PNG" />
+                      </StackPanel>
+                    </Button>
+                  </StackPanel>
+                  <TextBlock x:Name="JumpProblem" Foreground="{DynamicResource DangerTextBrush}" FontSize="12" Margin="52,4,0,0" Visibility="Collapsed" AutomationProperties.LiveSetting="Assertive" />
                 </StackPanel>
               </Grid>
             </StackPanel>
@@ -247,7 +250,7 @@
                 <Border Style="{StaticResource Chip}"><TextBlock x:Name="DepthText" FontSize="12" /></Border>
                 <Border Style="{StaticResource Chip}"><TextBlock x:Name="FpsText" FontSize="12" /></Border>
               </WrapPanel>
-              <Border x:Name="HdrBadge" Background="#1FF5C451" BorderBrush="#47F5C451" BorderThickness="1" CornerRadius="8" Padding="10,7" Margin="0,4,0,0" Visibility="Collapsed">
+              <Border x:Name="HdrBadge" Background="#1FF5C451" BorderBrush="#47F5C451" BorderThickness="1" CornerRadius="10" Padding="10,7" Margin="0,4,0,0" Visibility="Collapsed">
                 <DockPanel>
                   <Ellipse Width="8" Height="8" Fill="#F5C451" VerticalAlignment="Top" Margin="0,5,8,0" />
                   <TextBlock x:Name="HdrText" FontSize="12.5" TextWrapping="Wrap" />
@@ -258,7 +261,7 @@
               <DockPanel>
                 <Path DockPanel.Dock="Left" Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource MutedBrush}" StrokeThickness="1.6" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,8,0"
                       Data="M3,7 A2,2 0 0 1 5,5 H9 L11,7 H19 A2,2 0 0 1 21,9 V17 A2,2 0 0 1 19,19 H5 A2,2 0 0 1 3,17 Z" />
-                <Button DockPanel.Dock="Right" Content="Change" Command="{x:Static local:FrameCommands.ChooseFolder}" Style="{StaticResource QuietButton}" Height="28" ToolTip="Choose the export folder" />
+                <Button DockPanel.Dock="Right" Content="Change" Command="{x:Static local:FrameCommands.ChooseFolder}" Style="{StaticResource QuietButton}" ToolTip="Choose the export folder" />
                 <TextBlock x:Name="FolderText" Foreground="{DynamicResource MutedBrush}" FontSize="12.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
               </DockPanel>
             </StackPanel>
@@ -290,8 +293,9 @@
                           <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                          <TextBox Text="{Binding Timecode, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource InlineTimecode}" GotKeyboardFocus="QueueTimecode_GotFocus" LostKeyboardFocus="QueueTimecode_LostFocus" KeyDown="QueueTimecode_KeyDown" ToolTip="Edit the timecode, then press Enter to show it" />
+                          <TextBox x:Name="Timecode" Tag="error" Text="{Binding Timecode, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource InlineTimecode}" GotKeyboardFocus="QueueTimecode_GotFocus" LostKeyboardFocus="QueueTimecode_LostFocus" KeyDown="QueueTimecode_KeyDown" ToolTip="Edit the timecode, then press Enter to show it" />
                           <TextBlock x:Name="Chapter" Text="{Binding Chapter}" FontSize="11.5" Foreground="{DynamicResource MutedBrush}" Margin="6,0,0,0" TextTrimming="CharacterEllipsis" />
+                          <TextBlock x:Name="Problem" Text="{Binding Problem}" FontSize="11.5" Foreground="{DynamicResource DangerTextBrush}" Margin="6,2,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
                         </StackPanel>
                         <Button Grid.Column="2" Tag="{Binding}" Click="QueuePreview_Click" Style="{StaticResource IconButton}" ToolTip="Show this frame">
                           <Path Style="{StaticResource Icon}" Data="M2,12 C5,6 19,6 22,12 C19,18 5,18 2,12 Z M15,12 A3,3 0 1 1 9,12 A3,3 0 1 1 15,12 Z" />
@@ -301,6 +305,10 @@
                         </Button>
                       </Grid>
                       <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Problem}" Value="">
+                          <Setter TargetName="Problem" Property="Visibility" Value="Collapsed" />
+                          <Setter TargetName="Timecode" Property="Tag" Value="{x:Null}" />
+                        </DataTrigger>
                         <DataTrigger Binding="{Binding Chapter}" Value="">
                           <Setter TargetName="Chapter" Property="Visibility" Value="Collapsed" />
                         </DataTrigger>
@@ -327,7 +335,7 @@
         <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
       <Ellipse Width="7" Height="7" Fill="{DynamicResource GoodBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
-      <TextBlock x:Name="StatusText" Grid.Column="1" Text="Drop a video anywhere, or choose File › Open video." Foreground="{DynamicResource MutedBrush}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+      <TextBlock x:Name="StatusText" Grid.Column="1" Foreground="{DynamicResource MutedBrush}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,16,0" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
       <StackPanel Grid.Column="2" Orientation="Horizontal">
         <TextBlock Text="Developed by " Foreground="{DynamicResource MutedBrush}" FontSize="12" VerticalAlignment="Center" />
         <TextBlock VerticalAlignment="Center" FontSize="12">
@@ -339,5 +347,8 @@
         </TextBlock>
       </StackPanel>
     </Grid>
+
+    <!-- Short news, over the bottom right corner of everything else (see Toasts.cs). -->
+    <local:ToastHost x:Name="Toasts" Grid.RowSpan="3" />
   </Grid>
 </Window>

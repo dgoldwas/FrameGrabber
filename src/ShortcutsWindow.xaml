@@ -9,7 +9,7 @@
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False">
-  <Grid x:Name="Root" Background="{DynamicResource MenuBrush}">
+  <Grid x:Name="Root" Background="{DynamicResource DialogBrush}">
     <Grid.RowDefinitions>
       <RowDefinition Height="52" />
       <RowDefinition Height="Auto" />
@@ -45,6 +45,6 @@
       </ItemsControl.ItemTemplate>
     </ItemsControl>
 
-    <Button Grid.Row="2" Content="Close" Style="{StaticResource PrimaryButton}" IsDefault="True" IsCancel="True" Click="Close_Click" HorizontalAlignment="Right" Margin="22,8,22,20" MinWidth="88" />
+    <Button Grid.Row="2" Content="Close" Style="{StaticResource PrimaryButton}" IsDefault="True" IsCancel="True" Click="Close_Click" HorizontalAlignment="Right" Margin="22,8,22,20" MinWidth="84" />
   </Grid>
 </Window>

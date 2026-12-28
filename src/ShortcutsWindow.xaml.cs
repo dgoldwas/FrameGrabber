@@ -12,6 +12,7 @@ public partial class ShortcutsWindow : Window
     {
         InitializeComponent();
         WindowFrame.Attach(this, Root, null, null, CloseButton, 52);
+        WindowPlacement.Track(this, "Shortcuts");
         Sections.ItemsSource = new Section[]
         {
             new("MOVING AROUND",
@@ -32,12 +33,12 @@ public partial class ShortcutsWindow : Window
                 new("Copy this timecode", "Ctrl+Shift+C"),
                 new("Undo or redo a queue change", "Ctrl+Z / Ctrl+Y"),
             ]),
-            new("FILES AND SETTINGS",
+            new("FILES AND PREFERENCES",
             [
                 new("New, or close the project", "Ctrl+N / Ctrl+W"),
                 new("Open a video", "Ctrl+O"),
                 new("Open or save a queue", "Ctrl+Shift+O / Ctrl+S"),
-                new("Settings", "Ctrl+,"),
+                new("Preferences", "Ctrl+,"),
             ]),
         };
     }

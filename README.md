@@ -41,7 +41,7 @@ It's made for editors pulling reference frames, creators making thumbnails, arch
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/settings.png" alt="Settings: theme, seven accents, and export folder"></td>
+    <td width="50%"><img src="docs/screenshots/settings.png" alt="Preferences: theme, seven accents, and export folder"></td>
     <td width="50%"><img src="docs/screenshots/shortcuts.png" alt="The keyboard shortcuts sheet (F1)"></td>
   </tr>
   <tr>
@@ -88,7 +88,9 @@ Free and open source under the [MIT License](LICENSE). Windows 10 or later. See 
 - Save queues as JSON and open them later to restore the source video and exact frame list. Opening a queue renders the thumbnails of its frames in the background.
 - File › New (Ctrl+N) and File › Close project (Ctrl+W) return to an empty window. Closing a changed queue, whether by New, Close project, opening another queue, installing an update or closing FrameGrabber, first asks whether to save it.
 - A menu bar (File, Edit, Navigate, Help) merged into the title bar, as in VideoTrimmer, with every command and its shortcut. Help › Keyboard shortcuts (F1) lists them all.
-- Glass interface in light and dark themes with a choice of seven accents (Butter, Graphite, Sky, Mint, Rose, Violet, Coral), the same ones as RadioStudio and VideoTrimmer. Pick them in Edit › Settings (Ctrl+,); System follows Windows' app mode. The window takes a faint tint from the current frame.
+- Glass interface in light and dark themes with a choice of seven accents (Butter, Graphite, Sky, Mint, Rose, Violet, Coral), the same ones as RadioStudio and VideoTrimmer. Pick them in Edit › Preferences (Ctrl+,), where the whole window shows each choice right away; OK keeps your changes and Cancel puts back what you had. System follows Windows' app mode. The window takes a faint tint from the current frame.
+- Every window opens again where you left it, with the same size and on the same monitor, and maximized if it was. If that monitor is gone, the window moves to one that is there.
+- Short news, such as a finished export, shows for a few seconds at the bottom right. Problems stay there until you close them.
 - Open a video by passing its path on the command line, for example from Open with.
 - Custom multi-resolution Windows application icon, "Lifted Frame": one still lifted out of a stack of frames. The title bar shows the same mark in the accent color. The artwork is `assets/FrameGrabber-icon.svg`; `assets/make-icon.ps1` rebuilds the `.ico` from its 1024 px PNG.
 
@@ -132,6 +134,19 @@ Clone the repository, open a PowerShell window in the repository folder, and run
 ```powershell
 dotnet restore src
 dotnet run --project src
+```
+
+To try a build without touching the settings of the installed copy, set `FRAMEGRABBER_DATA` to an empty folder first. FrameGrabber then keeps its settings, window positions, downloads and default export folder there, and doesn't check for updates by itself:
+
+```powershell
+$env:FRAMEGRABBER_DATA = "$env:TEMP\framegrabber-try"
+dotnet run --project src
+```
+
+To run the tests, which open FrameGrabber's windows on the desktop for a few seconds and use a throwaway folder of their own:
+
+```powershell
+dotnet test tests\FrameGrabber.Tests
 ```
 
 To create a Release build:
@@ -228,18 +243,26 @@ Regular SDR sources are exported without tone-mapping. A 10-bit SDR source remai
 ```text
 src\                      The app (WPF, .NET 8)
   FrameGrabber.csproj     Project definition; <Version> lives here
-  App.xaml                Shared colors and control styles
+  App.xaml.cs             Startup
+  AppPaths.cs             Where FrameGrabber keeps its files
+  Styles.xaml             Control styles, shared with the other Warm Butter apps
+  Theme.cs                Light and dark colors, and the accents
   MainWindow.xaml         Main application layout
   MainWindow.xaml.cs      UI events and application workflow
   MainWindow.Menu.cs      Menu bar, commands and the queue file
   MainWindow.Look.cs      Backdrop tint, timeline marks and title bar text
+  MainWindow.News.cs      Status bar text and news
   MainWindow.Updates.cs   Help menu update item and flow
-  SettingsWindow.xaml     Settings dialog
+  PreferencesWindow.xaml  Preferences (Ctrl+,)
   ShortcutsWindow.xaml    Keyboard shortcuts sheet (F1)
+  Dialogs.cs              Questions and messages
+  Toasts.cs               News at the bottom right
+  WindowPlacement.cs      Remembers where each window was
   MediaService.cs         FFprobe metadata and FFmpeg frame extraction
   MediaTools.cs           Finds the FFmpeg tools
   Models.cs               Video metadata and queue models
   UpdateService.cs        GitHub release check and update installer launch
+tests\                    Tests
 assets\                   Icon artwork; make-icon.ps1 rebuilds the .ico
 installer\                Inno Setup script
 scripts\                  build-installer.ps1, publish-release.ps1, publish-portable.ps1
@@ -251,6 +274,15 @@ docs\screenshots\         README screenshots
 FrameGrabber uses date-based release versions in the format `vYYYY.MM.DD`. If another release is made on the same date, use a variant suffix such as `v2026.09.12.1`, then `v2026.09.12.2`. The version is set in one place, `<Version>` in `src\FrameGrabber.csproj`; `build-installer.ps1 -Release` tags `v<Version>`, and the update check compares against it.
 
 ## Version log
+
+### Unreleased
+
+- Settings is now called Preferences. It has tabs down the left side, and OK and Cancel: changes are saved with OK, and Cancel puts everything back.
+- Buttons, fields, dropdowns, the timeline and panels have the same sizes and shapes as WB Tunes and the other Warm Butter apps.
+- Questions appear in FrameGrabber's own style instead of plain Windows message boxes. News and problems appear at the bottom right.
+- FrameGrabber remembers where each window was, its size and whether it was maximized.
+- A timecode that can't be read is explained under its field.
+- The bottom corners of the main panels are no longer cut off.
 
 ### v2026.12.02
 
