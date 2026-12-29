@@ -87,12 +87,12 @@ Free and open source under the [MIT License](LICENSE). Windows 10 or later. See 
 - Copy the current frame at full resolution (Ctrl+C) or its timecode (Ctrl+Shift+C) to the clipboard.
 - Save queues as JSON and open them later to restore the source video and exact frame list. Opening a queue renders the thumbnails of its frames in the background.
 - File › New (Ctrl+N) and File › Close project (Ctrl+W) return to an empty window. Closing a changed queue, whether by New, Close project, opening another queue, installing an update or closing FrameGrabber, first asks whether to save it.
-- A menu bar (File, Edit, Navigate, Help) merged into the title bar, as in VideoTrimmer, with every command and its shortcut. Help › Keyboard shortcuts (F1) lists them all.
-- Glass interface in light and dark themes with a choice of seven accents (Butter, Graphite, Sky, Mint, Rose, Violet, Coral), the same ones as RadioStudio and VideoTrimmer. Pick them in Edit › Preferences (Ctrl+,), where the whole window shows each choice right away; OK keeps your changes and Cancel puts back what you had. System follows Windows' app mode. The window takes a faint tint from the current frame.
+- A two-row top bar, as in WB Tunes and Spreadshot: the name, the open video, a gear for Preferences and the window buttons, with the menus (File, Edit, Navigate, Help) below. The menus hold every command and its shortcut. Help › Keyboard shortcuts (F1) lists them all.
+- Glass interface in light and dark themes with a choice of seven accents (Butter, Graphite, Sky, Mint, Rose, Violet, Coral), the same ones as RadioStudio and VideoTrimmer. Pick them in Edit › Preferences (Ctrl+, or the gear), where the whole window shows each choice right away; OK keeps your changes and Cancel puts back what you had. System follows Windows' app mode. The window takes a faint tint from the current frame.
 - Every window opens again where you left it, with the same size and on the same monitor, and maximized if it was. If that monitor is gone, the window moves to one that is there.
 - Short news, such as a finished export, shows for a few seconds at the bottom right. Problems stay there until you close them.
 - Open a video by passing its path on the command line, for example from Open with.
-- Custom multi-resolution Windows application icon, "Lifted Frame": one still lifted out of a stack of frames. The title bar shows the same mark in the accent color. The artwork is `assets/FrameGrabber-icon.svg`; `assets/make-icon.ps1` rebuilds the `.ico` from its 1024 px PNG.
+- Custom multi-resolution Windows application icon, "Lifted Frame": one still lifted out of a stack of frames. The artwork is `assets/FrameGrabber-icon.svg`; `assets/make-icon.ps1` rebuilds the `.ico` from its 1024 px PNG.
 
 ## Requirements
 
@@ -250,7 +250,7 @@ src\                      The app (WPF, .NET 8)
   MainWindow.xaml         Main application layout
   MainWindow.xaml.cs      UI events and application workflow
   MainWindow.Menu.cs      Menu bar, commands and the queue file
-  MainWindow.Look.cs      Backdrop tint, timeline marks and title bar text
+  MainWindow.Look.cs      Backdrop tint, timeline marks and the open video's name
   MainWindow.News.cs      Status bar text and news
   MainWindow.Updates.cs   Help menu update item and flow
   PreferencesWindow.xaml  Preferences (Ctrl+,)
@@ -278,6 +278,7 @@ FrameGrabber uses date-based release versions in the format `YYYY.MM.DD.#`, wher
 
 ### Unreleased
 
+- The main window has the same top bar as WB Tunes and Spreadshot. The first row shows FrameGrabber's name, the open video and its details, a gear for Preferences and the window buttons; the menus have a row of their own below.
 - The Start Menu shortcut is now in a WarmButter folder, shared with other Warm Butter apps. Installing over an earlier release removes the old shortcut.
 
 ### v2026.12.28

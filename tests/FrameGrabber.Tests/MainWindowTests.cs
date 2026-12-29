@@ -152,7 +152,7 @@ public sealed class MainWindowTests(Ui ui)
                 {
                     foreach (var name in new[] { "ExportButton", "ExportAllButton", "AddQueueButton" })
                         Assert.False(card.IntersectsWith(Bounds(Ui.Named<Button>(window, name), root)), $"{name} is covered at scroll {at}");
-                    Assert.True(card.Top >= 40 && card.Bottom <= root.ActualHeight - 43.5, $"{card} at scroll {at}");
+                    Assert.True(card.Top >= 72 && card.Bottom <= root.ActualHeight - 43.5, $"{card} at scroll {at}");
                 }
                 if (at >= scroller.ScrollableHeight) return;
             }

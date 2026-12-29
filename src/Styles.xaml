@@ -236,6 +236,8 @@
   <Style x:Key="CaptionButton" TargetType="Button">
     <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
     <Setter Property="Background" Value="Transparent" />
+    <Setter Property="FontFamily" Value="{StaticResource Icons}" />
+    <Setter Property="FontSize" Value="10" />
     <Setter Property="Width" Value="46" />
     <Setter Property="Height" Value="40" />
     <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -253,6 +255,9 @@
       <!-- Tag is set while Windows tracks the pointer over maximize, which it does for snap layouts. -->
       <Trigger Property="IsMouseOver" Value="True">
         <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter Property="Background" Value="{DynamicResource ControlPressedBrush}" />
       </Trigger>
       <Trigger Property="Tag" Value="hover">
         <Setter Property="Background" Value="{DynamicResource ControlHoverBrush}" />
@@ -650,13 +655,13 @@
 
   <ControlTemplate x:Key="MenuTopLevel" TargetType="MenuItem">
     <Grid>
-      <Border x:Name="Bd" CornerRadius="6" Background="Transparent" Padding="10,0" Height="30">
+      <Border x:Name="Bd" CornerRadius="7" Background="Transparent" Padding="9,0" Height="26">
         <Grid>
           <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
-          <Ellipse x:Name="Dot" Width="6" Height="6" Fill="{DynamicResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,-7,0" Visibility="Collapsed" />
+          <Ellipse x:Name="Dot" Width="6" Height="6" Fill="{DynamicResource AccentBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,-7,0" Visibility="Collapsed" />
         </Grid>
       </Border>
-      <Popup x:Name="PART_Popup" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" Placement="Bottom" VerticalOffset="2" HorizontalOffset="-4" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+      <Popup x:Name="PART_Popup" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" Placement="Bottom" VerticalOffset="4" HorizontalOffset="-4" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
         <Border Margin="4,0,16,16" Background="{DynamicResource MenuBrush}" BorderBrush="{DynamicResource MenuBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="6" MinWidth="270" TextElement.Foreground="{DynamicResource TextBrush}">
           <Border.Effect>
             <DropShadowEffect BlurRadius="20" ShadowDepth="5" Direction="270" Opacity="0.3" />
@@ -667,10 +672,12 @@
     </Grid>
     <ControlTemplate.Triggers>
       <Trigger Property="IsHighlighted" Value="True">
-        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHoverBrush}" />
+        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource MenuHighlightBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
       </Trigger>
       <Trigger Property="IsSubmenuOpen" Value="True">
-        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ControlHoverBrush}" />
+        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource MenuHighlightBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
       </Trigger>
       <Trigger Property="Tag" Value="dot">
         <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
@@ -715,6 +722,9 @@
     <Style.Triggers>
       <Trigger Property="Role" Value="TopLevelHeader">
         <Setter Property="Template" Value="{StaticResource MenuTopLevel}" />
+        <Setter Property="Foreground" Value="{DynamicResource BodyTextBrush}" />
+        <Setter Property="Margin" Value="0,0,2,0" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
       </Trigger>
     </Style.Triggers>
   </Style>

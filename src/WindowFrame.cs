@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -44,6 +45,11 @@ public static class WindowFrame
             root.Margin = window.WindowState == WindowState.Maximized ? MaximizedInset(window) : new Thickness(0);
             if (maximize?.Content is Path glyph)
                 glyph.Data = Geometry.Parse(window.WindowState == WindowState.Maximized ? "M2.5,0.5 H9.5 V7.5 M0.5,2.5 H7.5 V9.5 H0.5 Z" : "M0.5,0.5 H9.5 V9.5 H0.5 Z");
+            else if (maximize is not null)
+            {
+                maximize.Content = window.WindowState == WindowState.Maximized ? "\uE923" : "\uE922"; // an icon font character
+                AutomationProperties.SetName(maximize, window.WindowState == WindowState.Maximized ? "Restore down" : "Maximize");
+            }
         }
 
         window.StateChanged += (_, _) => Pad();

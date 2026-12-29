@@ -82,6 +82,8 @@ public static class Theme
         var ink = dark ? tint.Dark : tint.LightInk;
         SetBrush("AccentBrush", accent);
         SetBrush("AccentInkBrush", ink);
+        // The name in the top bar is on a dark chip in both themes.
+        SetBrush("WordmarkAccentBrush", tint.Dark);
         SetBrush("OnAccentBrush", ReadableOn(accent));
         // The video stage, and anything drawn on it, is dark in both themes.
         SetBrush("StageBrush", dark ? Color.FromRgb(7, 8, 11) : Color.FromRgb(22, 24, 29));

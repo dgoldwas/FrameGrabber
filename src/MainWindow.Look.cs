@@ -8,7 +8,7 @@ using System.Windows.Shapes;
 namespace FrameGrabber;
 
 // The parts of the window that follow the video rather than the controls: the backdrop's tint, the marks on the timeline
-// and the title bar's text.
+// and the open video in the top bar.
 public partial class MainWindow
 {
     // A handful of pixels, so the tint is broad washes of color with none of the picture's detail.
@@ -38,13 +38,13 @@ public partial class MainWindow
     {
         if (video is not { } v)
         {
-            TitleName.Text = "FrameGrabber";
+            TitleName.Text = "";
             TitleMeta.Text = "";
             Title = "FrameGrabber";
             return;
         }
-        TitleName.Text = v.FileName;
-        TitleMeta.Text = $"{v.Width} × {v.Height} · {v.Codec} {v.BitDepth}-bit · {FormatRate(v.FrameRate)} fps · {FormatFrame(v.Duration)}";
+        TitleName.Text = $"— {v.FileName}";
+        TitleMeta.Text = $"   {v.Width} × {v.Height} · {v.Codec} {v.BitDepth}-bit · {FormatRate(v.FrameRate)} fps · {FormatFrame(v.Duration)}";
         Title = $"{v.FileName} - FrameGrabber";
     }
 

@@ -20,25 +20,43 @@
   <Grid x:Name="Root" Background="{DynamicResource BaseBrush}">
     <Grid.RowDefinitions>
       <RowDefinition Height="40" />
+      <RowDefinition Height="32" />
       <RowDefinition Height="*" />
       <RowDefinition Height="36" />
     </Grid.RowDefinitions>
 
     <!-- The window takes a little color from the current frame: a few pixels of it, stretched across everything. -->
-    <Image x:Name="Backdrop" Grid.RowSpan="3" Stretch="Fill" Opacity="{DynamicResource BackdropOpacity}" RenderOptions.BitmapScalingMode="Linear" IsHitTestVisible="False" />
+    <Image x:Name="Backdrop" Grid.RowSpan="4" Stretch="Fill" Opacity="{DynamicResource BackdropOpacity}" RenderOptions.BitmapScalingMode="Linear" IsHitTestVisible="False" />
 
-    <!-- The title bar: icon, menus, the open video, caption buttons. -->
+    <!-- The top bar, as in the other Warm Butter apps. First row: icon, name, the open video, the gear for Preferences and the
+         window buttons. It drags the window. -->
     <Grid x:Name="TitleBar">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="*" />
         <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
-      <Path Margin="13,0,8,0" Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource AccentInkBrush}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"
-            StrokeLineJoin="Round"
-            Data="M3,11 V19 A2,2 0 0 0 5,21 H17 M5,8 V16 A2,2 0 0 0 7,18 H19 M10,3 H19 A2,2 0 0 1 21,5 V12 A2,2 0 0 1 19,14 H10 A2,2 0 0 1 8,12 V5 A2,2 0 0 1 10,3 Z M10.5,11 L13.5,8 L16,10 L18,8.5" />
-      <Menu x:Name="MenuBar" Grid.Column="1" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+      <Image x:Name="AppIcon" Source="/FrameGrabber;component/assets/FrameGrabber.ico" Width="20" Height="20" Margin="14,0,8,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
+      <!-- The chip is dark in both themes, so its second half always has the bright accent. -->
+      <Border x:Name="Wordmark" Grid.Column="1" Background="#B80D0F13" CornerRadius="6" Padding="8,1,8,2" VerticalAlignment="Center">
+        <TextBlock LineHeight="18" LineStackingStrategy="BlockLineHeight" Foreground="#F2F4F8" AutomationProperties.Name="FrameGrabber"><Run Text="Frame" FontWeight="Light" /><Run Text="Grabber" FontWeight="Bold" Foreground="{DynamicResource WordmarkAccentBrush}" /></TextBlock>
+      </Border>
+      <!-- One line, so that when room runs out the details are cut before the name. -->
+      <TextBlock x:Name="OpenVideoText" Grid.Column="2" Margin="8,0,12,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource MutedBrush}"><Run x:Name="TitleName" /><Run x:Name="TitleMeta" FontSize="12" /></TextBlock>
+      <Button x:Name="PreferencesButton" Grid.Column="3" Style="{StaticResource IconButton}" Width="36" Margin="0,0,6,0" Content="&#xE713;" FontFamily="{StaticResource Icons}" Foreground="{DynamicResource TextBrush}" Cursor="Arrow"
+              Command="{x:Static local:FrameCommands.Preferences}" ToolTip="Preferences (Ctrl+,)" AutomationProperties.Name="Preferences" shell:WindowChrome.IsHitTestVisibleInChrome="True" />
+      <StackPanel x:Name="CaptionButtons" Grid.Column="4" Orientation="Horizontal" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+        <Button x:Name="MinimizeButton" Style="{StaticResource CaptionButton}" Content="&#xE921;" AutomationProperties.Name="Minimize" ToolTip="Minimize" />
+        <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}" Content="&#xE922;" AutomationProperties.Name="Maximize" />
+        <Button x:Name="CloseButton" Style="{StaticResource CloseCaptionButton}" Content="&#xE8BB;" AutomationProperties.Name="Close" ToolTip="Close" />
+      </StackPanel>
+    </Grid>
+
+    <!-- Second row: the menus. It doesn't drag the window; at each side it leaves the edge free for resizing. -->
+    <Grid x:Name="MenuRow" Grid.Row="1" Margin="6,0" Background="Transparent" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+      <Menu x:Name="MenuBar" Margin="4,0,0,6" HorizontalAlignment="Left" VerticalAlignment="Top">
         <MenuItem Header="_File">
           <MenuItem Header="_New" Command="{x:Static local:FrameCommands.New}" />
           <Separator />
@@ -88,24 +106,9 @@
           <MenuItem x:Name="AboutMenuItem" Header="_About FrameGrabber" Click="About_Click" />
         </MenuItem>
       </Menu>
-      <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12,0">
-        <TextBlock x:Name="TitleName" Text="FrameGrabber" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-        <TextBlock x:Name="TitleMeta" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Bottom" />
-      </StackPanel>
-      <StackPanel Grid.Column="3" Orientation="Horizontal" shell:WindowChrome.IsHitTestVisibleInChrome="True">
-        <Button x:Name="MinimizeButton" Style="{StaticResource CaptionButton}" AutomationProperties.Name="Minimize" ToolTip="Minimize">
-          <Path Data="M0,5 H10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1" />
-        </Button>
-        <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}" AutomationProperties.Name="Maximize">
-          <Path Data="M0.5,0.5 H9.5 V9.5 H0.5 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1" />
-        </Button>
-        <Button x:Name="CloseButton" Style="{StaticResource CloseCaptionButton}" AutomationProperties.Name="Close" ToolTip="Close">
-          <Path Data="M0,0 L10,10 M10,0 L0,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1" />
-        </Button>
-      </StackPanel>
     </Grid>
 
-    <ScrollViewer x:Name="BodyScroller" Grid.Row="1" Margin="0,6,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="Transparent">
+    <ScrollViewer x:Name="BodyScroller" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="Transparent">
       <Grid x:Name="ContentGrid" Margin="14,0" MinHeight="{Binding ViewportHeight, ElementName=BodyScroller}">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />
@@ -324,7 +327,7 @@
       </Grid>
     </ScrollViewer>
 
-    <Grid Grid.Row="2" Margin="18,0">
+    <Grid Grid.Row="3" Margin="18,0">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="*" />
@@ -345,6 +348,6 @@
     </Grid>
 
     <!-- Short news, over the bottom right corner of everything else (see Toasts.cs). -->
-    <local:ToastHost x:Name="Toasts" Grid.RowSpan="3" />
+    <local:ToastHost x:Name="Toasts" Grid.RowSpan="4" />
   </Grid>
 </Window>
