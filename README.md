@@ -146,7 +146,7 @@ $env:FRAMEGRABBER_DATA = "$env:TEMP\framegrabber-try"
 dotnet run --project src
 ```
 
-To run the tests, which open FrameGrabber's windows on the desktop for a few seconds and use a throwaway folder of their own:
+To run the tests, which need FFmpeg (as the app does), open FrameGrabber's windows on the desktop for a few seconds, and use a throwaway folder of their own:
 
 ```powershell
 dotnet test tests\FrameGrabber.Tests

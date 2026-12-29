@@ -5,6 +5,9 @@ using System.Text.Json;
 
 namespace FrameGrabber;
 
+/// <summary>The video has no frame at the time asked for, as at its very end.</summary>
+public sealed class NoFrameException() : Exception("There is no picture at this point in the video. Step back a frame.");
+
 public sealed class MediaService
 {
     private static string Run(string file, params string[] args)
@@ -39,11 +42,26 @@ public sealed class MediaService
         return new VideoInfo(path, Path.GetFileName(path), TimeSpan.FromSeconds(duration), Int(stream, "width"), Int(stream, "height"), Get(stream,"codec_name").ToUpperInvariant(), pix, depth, space, hdr, dv, transfer, primaries, ParseRate(Get(stream, "avg_frame_rate")), chapters);
     }
 
+    /// <summary>
+    /// Renders one frame to <paramref name="output"/>, replacing a file already there only once there is a new picture. FFmpeg
+    /// reports success when there is no frame at that time and writes nothing, so it writes beside the file first.
+    /// </summary>
+    /// <exception cref="NoFrameException">There is no frame at that time.</exception>
     public void Extract(string input, TimeSpan timestamp, string output, int? previewWidth = null, bool toneMap = false)
     {
         var vf = toneMap ? "zscale=t=linear:npl=100,format=gbrpf32le,tonemap=mobius:desat=0,zscale=p=bt709:t=bt709:m=bt709:r=tv,format=rgb24" : "format=rgb24";
         if (previewWidth is not null) vf += $",scale={previewWidth}:-2:flags=lanczos";
-        Run("ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", timestamp.TotalSeconds.ToString("0.000000", CultureInfo.InvariantCulture), "-i", input, "-frames:v", "1", "-vf", vf, "-c:v", "png", output);
+        var rendered = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(output))!, $"framegrabber-{Guid.NewGuid():N}.png");
+        try
+        {
+            Run("ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", timestamp.TotalSeconds.ToString("0.000000", CultureInfo.InvariantCulture), "-i", input, "-frames:v", "1", "-vf", vf, "-c:v", "png", rendered);
+            if (!File.Exists(rendered) || new FileInfo(rendered).Length == 0) throw new NoFrameException();
+            File.Move(rendered, output, overwrite: true);
+        }
+        finally
+        {
+            try { File.Delete(rendered); } catch { }
+        }
     }
     private static string Get(JsonElement e, string key) => e.TryGetProperty(key, out var v) ? v.GetString() ?? "" : "";
     private static int Int(JsonElement e, string key) => e.TryGetProperty(key, out var v) && v.TryGetInt32(out var n) ? n : 0;

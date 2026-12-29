@@ -221,7 +221,7 @@ Find a frame and select **Queue**, or press Ctrl+Enter. Each frame appears once,
 
 ### Saving every frame
 
-Select **Export all** under the queue, or press Ctrl+Shift+E. The status bar shows how far it is. Frames with a timecode that can't be read are skipped.
+Select **Export all** under the queue, or press Ctrl+Shift+E. The status bar shows how far it is. Frames with a timecode that can't be read are skipped. If the video has no picture at one of the timecodes, FrameGrabber saves the others and tells you which one is missing.
 
 ## Saving and opening a queue
 
@@ -281,7 +281,11 @@ FrameGrabber can't read videos without FFmpeg. The installer includes it, so thi
 
 ### "Preview unavailable"
 
-The status bar shows the reason. At the very end of a video there may be no frame left to show or save. Press Left once or twice to go back to the last one.
+The status bar shows the reason. At the very end of a video there may be no picture left. Press Left once or twice to go back to the last one.
+
+### "There is no picture at…"
+
+You exported at a point where the video has no frame, usually its very end, so no file was saved there. Step back a frame with Left and export again. In the queue, add that frame and remove the one without a picture.
 
 ### An export failed
 

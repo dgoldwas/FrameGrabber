@@ -206,11 +206,11 @@ section(3, 'canal', 1, 'Queue', 'A whole shot list at once.',
         'NAMED BY TIMECODE  /  Files are saved like scene-00-01-23.11.png, so every still maps back to its frame.', 'Collect')
 
 section(4, ('shortcuts', 'settings'), 2, 'Keys & Look', 'Fast to use. At home on Windows.',
-        'Every command has a shortcut, and F1 lists them all. A glass interface in light or dark, with seven accents.',
+        'Nearly every command has a shortcut, and F1 opens the guide. A glass interface in light or dark, with seven accents.',
         [('Keys for everything', 'Ctrl+E exports this frame and Ctrl+Shift+E the whole queue. The menus show each shortcut.'),
          ('Straight to the clipboard', 'Ctrl+C copies the full-resolution frame to paste into Slack, Docs or Photoshop.'),
          ('Make it yours', 'Pick System, Light or Dark, one of seven accents and a default export folder in Settings.')],
-        'Keys & Look / the shortcuts sheet (F1) and Settings (Ctrl+,), both real dialogs from the app.',
+        'Keys & Look / the shortcuts sheet (from the Help menu) and Settings (Ctrl+,), both real dialogs from the app.',
         'A TINT FROM THE FILM  /  The window takes a faint color from the frame you\u2019re on.', 'Style')
 
 # ---- 5. Features and download ---------------------------------------------------------------------------------
