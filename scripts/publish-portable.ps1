@@ -7,6 +7,7 @@ $ErrorActionPreference = 'Stop'
 # The repository root; this script lives in scripts\.
 $root = Split-Path -Parent $PSScriptRoot
 $project = $root
+. (Join-Path $PSScriptRoot 'version-format.ps1')
 if (-not $FfmpegExe) {
     $FfmpegExe = (Get-Command ffmpeg.exe -ErrorAction Stop).Source
 }
@@ -34,6 +35,7 @@ Push-Location $project
 try {
     $version = (dotnet msbuild src\FrameGrabber.csproj -getProperty:Version).Trim()
     if ($LASTEXITCODE -ne 0 -or -not $version) { throw 'Could not read the project version' }
+    Assert-BuildVersion $version @(& git tag --list)
     $publishDirectory = 'obj/personal-publish'
     dotnet publish src\FrameGrabber.csproj -c Release -r win-x64 --self-contained true `
         -p:PublishSingleFile=true `

@@ -25,7 +25,7 @@ public static class UpdateService
         return client;
     }
 
-    /// <summary>The running build's version (YYYY.MM.DD, with a trailing build number for a second release in a day).</summary>
+    /// <summary>The running build's version (YYYY.MM.DD.#, where # counts that day's releases from 1).</summary>
     public static string CurrentVersion => typeof(UpdateService).Assembly
         .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
 
@@ -67,7 +67,7 @@ public static class UpdateService
         throw new InvalidDataException($"Release {version} has no installer.");
     }
 
-    /// <summary>Compares dotted numeric versions, so 2026.11.09.10 is newer than 2026.11.09.9 and 2026.11.09.1 is newer than 2026.11.09.</summary>
+    /// <summary>Compares dotted numeric versions, so 2026.12.29.10 is newer than 2026.12.29.9. Older releases without the daily number, or with it padded, still work: 2026.12.28.1 is newer than 2026.12.28 and the same as 2026.12.28.01.</summary>
     public static bool IsNewer(string candidate, string current) =>
         Version.TryParse(candidate, out var a) && (!Version.TryParse(current, out var b) || a > b);
 

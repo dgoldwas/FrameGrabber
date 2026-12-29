@@ -8,6 +8,7 @@ param(
 $ErrorActionPreference = 'Stop'
 # The repository root; this script lives in scripts\.
 $root = Split-Path -Parent $PSScriptRoot
+. (Join-Path $PSScriptRoot 'version-format.ps1')
 if (!(Test-Path -LiteralPath $Compiler)) { throw "Inno Setup compiler not found: $Compiler" }
 if ($Release -and (& git -C $root status --porcelain)) { throw 'Commit your changes before releasing, so the release tag matches the build.' }
 
@@ -55,7 +56,14 @@ function Get-SharedFfmpeg {
 Push-Location $root
 try {
   $version = (dotnet msbuild src\FrameGrabber.csproj -getProperty:Version).Trim()
-  if ($LASTEXITCODE -ne 0 -or $version -notmatch '^\d{4}\.\d{2}\.\d{2}(\.\d+)?$') { throw "Unexpected version '$version'." }
+  if ($LASTEXITCODE -ne 0) { throw 'Could not read the project version.' }
+  if ($Release) {
+    # Ask GitHub rather than this clone, which may not have the day's latest tags.
+    $tags = @(& git ls-remote --tags --refs https://github.com/dgoldwas/FrameGrabber.git)
+    if ($LASTEXITCODE -ne 0) { throw 'Could not read the released versions from GitHub.' }
+    Assert-ReleaseVersion $version @($tags -replace '^.*refs/tags/')
+  }
+  else { Assert-BuildVersion $version @(& git tag --list) }
   $payload = Join-Path $root 'obj\installer-payload'
   dotnet restore src\FrameGrabber.csproj -r win-x64 -v:quiet
   if ($LASTEXITCODE -ne 0) { throw "dotnet restore failed with exit code $LASTEXITCODE" }
