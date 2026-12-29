@@ -115,7 +115,7 @@ FrameGrabber looks for `ffmpeg.exe` and `ffprobe.exe` in this order:
 
 ## FFmpeg
 
-The installer includes FFmpeg 9.0.2 from the [BtbN FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds/releases/tag/autobuild-2026-10-27-18-38) release `autobuild-2026-10-27-18-38` (the win64 GPL shared build: `ffmpeg.exe`, `ffprobe.exe` and their DLLs). It goes into `C:\Program Files\WarmButter\_Common\FFmpeg\9.0.2-btbn-2026-10-27`, which other Warm Butter apps that use the same build share instead of installing their own copy. Windows counts the apps that use it, and uninstalling the last of them removes it. The folder also holds `FFmpeg-LICENSE.txt` and `FFmpeg-BUILD.txt`, which name the exact archive and its SHA-256.
+The installer includes FFmpeg 9.0.2 from the BtbN FFmpeg-Builds release `autobuild-2026-10-27-18-38` (the win64 GPL shared build: `ffmpeg.exe`, `ffprobe.exe` and their DLLs). BtbN no longer offers that release, so the build downloads [our unchanged copy, published with its source code](https://github.com/dgoldwas/ffmpeg-builds/releases/tag/ffmpeg-n9.0.2-36-g6882969ce9-win64-gpl-shared-9.0). It goes into `C:\Program Files\WarmButter\_Common\FFmpeg\9.0.2-btbn-2026-10-27`, which other Warm Butter apps that use the same build share instead of installing their own copy. Windows counts the apps that use it, and uninstalling the last of them removes it. The folder also holds `FFmpeg-LICENSE.txt` and `FFmpeg-BUILD.txt`, which name the exact archive and its SHA-256.
 
 For a portable copy, install an FFmpeg Windows build that includes both `ffmpeg.exe` and `ffprobe.exe`, then add their `bin` directory to your system or user `PATH`, or place the files beside `FrameGrabber.exe`.
 

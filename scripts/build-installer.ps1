@@ -28,7 +28,7 @@ function Get-SharedFfmpeg {
   $zip = Join-Path $cache $ffmpegArchive
   New-Item -ItemType Directory -Path $cache -Force | Out-Null
   if (!(Test-Path -LiteralPath $zip)) {
-    $url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/$ffmpegRelease/$ffmpegArchive"
+    $url = "https://github.com/dgoldwas/ffmpeg-builds/releases/download/$([IO.Path]::GetFileNameWithoutExtension($ffmpegArchive))/$ffmpegArchive"
     Write-Host "Downloading $url"
     Invoke-WebRequest -Uri $url -OutFile "$zip.part" -UseBasicParsing
     Move-Item -LiteralPath "$zip.part" -Destination $zip -Force
@@ -45,7 +45,7 @@ function Get-SharedFfmpeg {
   Copy-Item -LiteralPath (Join-Path $root 'bin\ffmpeg.exe'), (Join-Path $root 'bin\ffprobe.exe') -Destination $stage
   Get-ChildItem -LiteralPath (Join-Path $root 'bin') -Filter *.dll | Copy-Item -Destination $stage
   Copy-Item -LiteralPath (Join-Path $root 'LICENSE.txt') -Destination (Join-Path $stage 'FFmpeg-LICENSE.txt')
-  $buildText = "Build source: https://github.com/BtbN/FFmpeg-Builds/releases/tag/$ffmpegRelease`r`n" +
+  $buildText = "Build source: https://github.com/dgoldwas/ffmpeg-builds/releases/tag/$([IO.Path]::GetFileNameWithoutExtension($ffmpegArchive))`r`n" +
     "FFmpeg archive: $ffmpegArchive (SHA-256 $($ffmpegSha256.ToLowerInvariant()))`r`n" +
     "This is a GPL build of FFmpeg (it includes libx264). See FFmpeg-LICENSE.txt and https://ffmpeg.org/legal.html.`r`n"
   [IO.File]::WriteAllText((Join-Path $stage 'FFmpeg-BUILD.txt'), $buildText, (New-Object Text.UTF8Encoding $false))
