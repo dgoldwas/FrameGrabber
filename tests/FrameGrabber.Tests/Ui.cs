@@ -17,7 +17,7 @@ internal static class ThrowawayFolder
 }
 
 /// <summary>
-/// One thread with FrameGrabber's styles on it, for tests that open its windows. It has a plain WPF Application: FrameGrabber's
+/// One thread with FrameGrabber's styles on it, on a desktop nobody sees, for tests that open its windows. It has a plain WPF Application: FrameGrabber's
 /// own App class is never created, since that is what starts FrameGrabber.
 /// </summary>
 public sealed class Ui : IDisposable
@@ -28,7 +28,7 @@ public sealed class Ui : IDisposable
     {
         foreach (var folder in new[] { AppPaths.Data, AppPaths.Updates, AppPaths.Exports }) Assert.False(AppPaths.IsReal(folder));
         var ready = new TaskCompletionSource<Dispatcher>();
-        var thread = new Thread(() =>
+        HiddenDesktop.Start(() =>
         {
             try
             {
@@ -39,9 +39,7 @@ public sealed class Ui : IDisposable
             }
             catch (Exception ex) { ready.SetException(ex); return; }
             Dispatcher.Run();
-        }) { IsBackground = true };
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
+        }).ContinueWith(ended => ready.TrySetException(ended.Exception!.InnerExceptions), TaskContinuationOptions.OnlyOnFaulted);
         dispatcher = ready.Task.GetAwaiter().GetResult();
     }
 
