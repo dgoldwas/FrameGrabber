@@ -272,6 +272,10 @@ FrameGrabber uses date-based release versions in the format `YYYY.MM.DD.#`, wher
 
 ## Version log
 
+### v2026.12.29.2
+
+- FrameGrabber no longer forgets where its windows were, or your theme, accent and export folder, when another program briefly holds the file they are kept in. It tries again for a moment, and if the file stays busy it leaves what is in it alone.
+
 ### v2026.12.29.1
 
 - Help opens inside the app with F1: a guide and answers to common questions, which you can search and read without the internet.
