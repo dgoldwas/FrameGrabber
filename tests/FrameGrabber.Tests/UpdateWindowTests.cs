@@ -213,6 +213,43 @@ public sealed class UpdateWindowTests(Ui ui)
         }
     });
 
+    [Theory]
+    [InlineData(Key.Enter)]
+    [InlineData(Key.Space)]
+    public void A_stray_key_does_not_install_when_the_update_becomes_ready(Key key) => ui.Run(() =>
+    {
+        var rig = new Rig();
+        rig.Flow(rig.Choose, Pick("Download and install"), w =>
+        {
+            var install = ButtonOf(w, "Install now");
+            Assert.Same(ButtonOf(w, "Later"), FocusManager.GetFocusedElement(w));
+            Assert.Equal((false, Application.Current.FindResource("PrimaryButton")), (install.IsDefault, (object)install.Style));
+            Ui.Press(w, key);
+            InputManager.Current.ProcessInput(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(rig.Window)!, 0, key) { RoutedEvent = Keyboard.KeyUpEvent });
+            Ui.Settle();
+        });
+        Assert.Empty(rig.Installed);
+        Assert.True(rig.Window.IsVisible);
+    });
+
+    [Fact]
+    public void Installing_waits_for_a_running_export() => ui.Run(() =>
+    {
+        var rig = new Rig();
+        void Count(int change) => typeof(MainWindow).GetMethod("CountExport", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(rig.Window, [change]);
+        Count(1);
+        rig.Flow(rig.Choose, Pick("Download and install"), w =>
+        {
+            Shows(w, "Update ready", "The update is ready", "FrameGrabber will close, install 2099.01.02.1 and reopen.\n\nAn export is still running. You can install the update when it is done.\n\nWindows will ask for permission.", "Later", "Install now (accent)");
+            Assert.False(ButtonOf(w, "Install now").IsEnabled);
+            Count(-1);
+            Ui.Settle();
+            Shows(w, "Update ready", "The update is ready", "FrameGrabber will close, install 2099.01.02.1 and reopen. Windows will ask for permission.", "Later", "Install now (accent)");
+            Press(ButtonOf(w, "Install now"));
+        });
+        Assert.Single(rig.Installed);
+    });
+
     [Fact]
     public void A_download_can_be_canceled() => ui.Run(() =>
     {
@@ -310,7 +347,7 @@ public sealed class UpdateWindowTests(Ui ui)
             {
                 Assert.Same(first, w);
                 Assert.False(Ui.All<ProgressBar>(w).Single().IsVisible);
-                Shows(w, "Update ready", "The update is ready", "FrameGrabber will close, install 2099.01.02.1 and reopen.", "Later", "Install now (accent)");
+                Shows(w, "Update ready", "The update is ready", "FrameGrabber will close, install 2099.01.02.1 and reopen. Windows will ask for permission.", "Later", "Install now (accent)");
                 Press(ButtonOf(w, "Later"));
             });
         Assert.Empty(rig.Installed);
@@ -329,7 +366,7 @@ public sealed class UpdateWindowTests(Ui ui)
         ((System.Collections.IList)Ui.Named<ListBox>(rig.Window, "QueueList").ItemsSource).Add(new QueueItem("00:00:01.00"));
         rig.Flow(rig.Choose, Pick("Download and install"), w =>
         {
-            Shows(w, "Update ready", "The update is ready", "FrameGrabber will close, install 2099.01.02.1 and reopen.\n\nThe frame queue has changes that aren't saved yet. FrameGrabber asks about them first.", "Later", "Install now (accent)");
+            Shows(w, "Update ready", "The update is ready", "FrameGrabber will close, install 2099.01.02.1 and reopen.\n\nThe frame queue has changes that aren't saved yet. FrameGrabber asks about them first.\n\nWindows will ask for permission.", "Later", "Install now (accent)");
             Press(ButtonOf(w, "Install now"));
         }, Pick("Cancel"));
         Assert.Empty(rig.Installed);

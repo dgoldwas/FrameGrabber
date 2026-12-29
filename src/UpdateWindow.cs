@@ -23,6 +23,10 @@ public sealed record UpdateState(string Title, string Heading, string Body, stri
     public string? Accept { get; init; }
     public Action? OnAccept { get; init; }
     public double? Progress { get; init; }
+    /// <summary>The accent button is off for now.</summary>
+    public bool AcceptWaits { get; init; }
+    /// <summary>This can open by itself while the user types, so Enter and Space mean Dismiss until another button is chosen.</summary>
+    public bool StartsOnDismiss { get; init; }
 
     private const string CheckTitle = "Check for Updates", AvailableTitle = "Update available", ReadyTitle = "Update ready";
 
@@ -57,10 +61,15 @@ public sealed record UpdateState(string Title, string Heading, string Body, stri
     public static UpdateState DownloadFailed(string reason) =>
         new(AvailableTitle, "The update couldn't be downloaded", reason, "Close");
 
-    public static UpdateState Ready(string version, bool queueUnsaved, Action install) =>
-        new(ReadyTitle, "The update is ready", $"FrameGrabber will close, install {version} and reopen."
-            + (queueUnsaved ? "\n\nThe frame queue has changes that aren't saved yet. FrameGrabber asks about them first." : ""), "Later")
-        { Accept = "Install now", OnAccept = install };
+    public static UpdateState Ready(string version, bool queueUnsaved, bool exporting, Action install)
+    {
+        const string permission = "Windows will ask for permission.";
+        var body = $"FrameGrabber will close, install {version} and reopen.";
+        if (queueUnsaved) body += "\n\nThe frame queue has changes that aren't saved yet. FrameGrabber asks about them first.";
+        if (exporting) body += "\n\nAn export is still running. You can install the update when it is done.";
+        body += (queueUnsaved || exporting ? "\n\n" : " ") + permission;
+        return new(ReadyTitle, "The update is ready", body, "Later") { Accept = "Install now", OnAccept = install, AcceptWaits = exporting, StartsOnDismiss = true };
+    }
 
     public static UpdateState StartFailed(string reason, string setup) =>
         new(ReadyTitle, "The update couldn't be started", $"{reason}\n\nRun {setup} to install it.", "Close");
@@ -98,6 +107,8 @@ public sealed class UpdateWindow : Window
     private readonly TextBlock text = new() { TextWrapping = TextWrapping.Wrap };
     private readonly WrapPanel buttons = new() { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 20, 0, 0) };
     private UpdateState state;
+
+    public bool IsReady => state.StartsOnDismiss;
 
     /// <summary>What the accent button does, once it has been chosen and the window has closed.</summary>
     public Action? Accepted { get; private set; }
@@ -172,9 +183,14 @@ public sealed class UpdateWindow : Window
         main.IsCancel = true;
         if (next.Accept is not null)
         {
-            main = Add(next.Accept, () => { Accepted = next.OnAccept; Close(); });
-            main.IsDefault = true;
-            main.Style = (Style)Application.Current.FindResource("PrimaryButton");
+            var accept = Add(next.Accept, () => { Accepted = next.OnAccept; Close(); });
+            accept.Style = (Style)Application.Current.FindResource("PrimaryButton");
+            accept.IsEnabled = !next.AcceptWaits;
+            if (!next.StartsOnDismiss)
+            {
+                accept.IsDefault = true;
+                main = accept;
+            }
         }
 
         if (IsLoaded)

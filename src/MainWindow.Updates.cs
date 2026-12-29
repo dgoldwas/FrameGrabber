@@ -34,6 +34,7 @@ public partial class MainWindow
     private string? pendingSetup;
     // The installer is waiting for FrameGrabber to close, so closing asks nothing more about the queue.
     private bool updateStarted;
+    private int exportsRunning;
     private UpdateWindow? updateWindow;
 
     public UpdateSource Updates { get; set; } = UpdateSource.GitHub;
@@ -257,7 +258,14 @@ public partial class MainWindow
     private void OfferInstall()
     {
         if (!updateStarted && pendingSetup is { } setup && availableUpdate is { } update)
-            Tell(UpdateState.Ready(update.Version, QueueUnsaved, () => Install(setup, update.Version)));
+            Tell(UpdateState.Ready(update.Version, QueueUnsaved, exportsRunning > 0, () => Install(setup, update.Version)));
+    }
+
+    /// <summary>Counts an export in or out. Closing for an update would cut one short, so Install now waits for them.</summary>
+    private void CountExport(int change)
+    {
+        exportsRunning += change;
+        if (updateWindow is { IsReady: true }) OfferInstall();
     }
 
     private void Install(string setup, string version)
