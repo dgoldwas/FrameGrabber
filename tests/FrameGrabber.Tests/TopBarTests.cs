@@ -182,6 +182,26 @@ public sealed class TopBarTests(Ui ui)
     });
 
     [Fact]
+    public void No_text_in_the_bar_is_cut_by_rounding() => ui.Run(() =>
+    {
+        var window = Open();
+        OpenVideo(window, "clip.mkv");
+        // Whether a label's width rounds up or down depends on the label, so many are tried as well as the real ones.
+        foreach (var label in new[] { "File", "" }.Concat(Enumerable.Range(1, 40).Select(n => new string('i', n) + "e")))
+        {
+            if (label != "") Menus(window)[0].Header = label;
+            Ui.Settle();
+            foreach (var row in new[] { "TitleBar", "MenuRow" })
+                foreach (var text in Ui.All<TextBlock>(Part(window, row)))
+                    for (FrameworkElement? around = text; around is not null && around.Name != row; around = VisualTreeHelper.GetParent(around) as FrameworkElement)
+                        if (LayoutInformation.GetLayoutClip(around) is { } clip)
+                            Assert.True(clip.Bounds.Right >= Bounds(text, around).Right - 0.01, $"\"{label}\": {around} cuts \"{text.Text}\" at {clip.Bounds.Right}");
+        }
+    });
+
+    private static Rect Bounds(FrameworkElement part, Visual around) => part == around ? new Rect(part.RenderSize) : part.TransformToAncestor(around).TransformBounds(new Rect(part.RenderSize));
+
+    [Fact]
     public void The_focus_ring_is_whole_on_every_menu_and_the_gear() => ui.Run(() =>
     {
         var window = Open();
