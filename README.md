@@ -276,7 +276,7 @@ FrameGrabber uses date-based release versions in the format `YYYY.MM.DD.#`, wher
 
 ## Version log
 
-### Unreleased
+### v2026.12.28.1
 
 - The main window has the same top bar as WB Tunes and Spreadshot. The first row shows FrameGrabber's name, the open video and its details, a gear for Preferences and the window buttons; the menus have a row of their own below.
 - The Start Menu shortcut is now in a WarmButter folder, shared with other Warm Butter apps. Installing over an earlier release removes the old shortcut.
