@@ -11,3 +11,7 @@ Versions are `YYYY.MM.DD.#`, where `#` is the release count for that day, starti
 ## Install files
 
 Keep only the newest build of each install file on disk. `scripts/prune-installers.ps1` removes older Setup files from `artifacts` and personal builds from `personal-release` after each successful build; preview it with `-WhatIf`. When adding a new kind of versioned build output, add it to that script. Published GitHub releases are separate and stay.
+
+## Testing never appears on Dan's screen
+
+Tests must never put a window on Dan's screen, take focus, play sound through the speakers, or use the mouse, keyboard or clipboard. Run real-app tests on a separate hidden Windows desktop or without windows, and report anything that could not be tested that way. Python's subprocess ignores STARTUPINFO.lpDesktop: start the program with CreateProcessW and lpDesktop set, and confirm from inside the started program that it runs on the hidden desktop. (Dan, 2026-12-29)
