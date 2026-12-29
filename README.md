@@ -276,7 +276,7 @@ FrameGrabber uses date-based release versions in the format `vYYYY.MM.DD`. If an
 
 ## Version log
 
-### Unreleased
+### v2026.12.28
 
 - Settings is now called Preferences. It has tabs down the left side, and OK and Cancel: changes are saved with OK, and Cancel puts everything back.
 - Buttons, fields, dropdowns, the timeline and panels have the same sizes and shapes as WB Tunes and the other Warm Butter apps.
