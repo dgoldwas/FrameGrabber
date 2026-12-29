@@ -277,7 +277,7 @@ FrameGrabber uses date-based release versions in the format `YYYY.MM.DD.#`, wher
 
 ## Version log
 
-### Unreleased
+### v2026.12.28.2
 
 - Check for updates shows its result in a window, the same as in the other Warm Butter apps, instead of a message at the bottom right. A slow check can be canceled.
 - An update downloads while you keep working, can be canceled from the Help menu, and asks before FrameGrabber closes to install it.
