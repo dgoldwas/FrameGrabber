@@ -256,4 +256,111 @@ public class WindowPlacementTests(Ui ui)
         WindowPlacement.Save("Shortcuts", saved with { Normal = saved.Normal with { Width = 300, Height = 200 } });
         Ui.During(() => new ShortcutsWindow().ShowDialog(), w => { Ui.Settle(); Same(place, Bounds(w)); });
     });
+
+    private static readonly PixelRect SomeScreen = new(0, 0, 1920, 1080);
+
+    /// <summary>Opens a window while another program holds windows.json for longer than FrameGrabber tries, then lets go of the file.</summary>
+    private static T OpenWhileHeld<T>(Func<T> make) where T : Window
+    {
+        T window;
+        using (File.Open(WindowPlacement.FilePath, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            window = make();
+            window.Show();
+            Ui.Settle();
+            Pump(700); // past the save that follows a move
+        }
+        return window;
+    }
+
+    /// <summary>A good place for a window, saved, which isn't the one it opens at by default.</summary>
+    private static string SaveGoodPlace(string name)
+    {
+        var screen = WindowPlacement.Monitors().First(m => m.Primary);
+        WindowPlacement.Save(name, new SavedPlacement(new(screen.Work.Left + 33, screen.Work.Top + 22, 960 * screen.Scale, 608 * screen.Scale), false, screen.Name, screen.Bounds, screen.Scale));
+        return File.ReadAllText(WindowPlacement.FilePath);
+    }
+
+    [Fact]
+    public void Closing_the_main_window_keeps_a_place_that_could_not_be_read() => ui.Run(() =>
+    {
+        var before = SaveGoodPlace("Main");
+        var main = OpenWhileHeld(() => new MainWindow());
+        Pump(700);
+        main.Close();
+        Assert.Equal(before, File.ReadAllText(WindowPlacement.FilePath));
+    });
+
+    [Fact]
+    public void Minimizing_or_hiding_a_window_does_not_save_the_place_it_got_by_default() => ui.Run(() =>
+    {
+        var before = SaveGoodPlace("Main");
+        var main = OpenWhileHeld(() => new MainWindow());
+        main.WindowState = WindowState.Minimized;
+        Pump(700);
+        main.WindowState = WindowState.Normal;
+        Pump(700);
+        main.Hide();
+        main.Close();
+        Assert.Equal(before, File.ReadAllText(WindowPlacement.FilePath));
+    });
+
+    [Fact]
+    public void Moving_the_main_window_after_its_place_could_not_be_read_saves_it() => ui.Run(() =>
+    {
+        SaveGoodPlace("Main");
+        WindowPlacement.Save("Other", new SavedPlacement(new(1, 2, 300, 400), false, "X", SomeScreen, 1));
+        var main = OpenWhileHeld(() => new MainWindow());
+        main.Left += 35; main.Top += 15;
+        Ui.Settle();
+        var place = Bounds(main);
+        main.Close();
+        Assert.NotNull(WindowPlacement.Load("Other"));
+        main = new MainWindow();
+        main.Show();
+        Same(place, Bounds(main));
+    });
+
+    [Fact]
+    public void Resizing_or_maximizing_after_its_place_could_not_be_read_saves_it() => ui.Run(() =>
+    {
+        SaveGoodPlace("Main");
+        var main = OpenWhileHeld(() => new MainWindow());
+        main.Width -= 40;
+        Ui.Settle();
+        var place = Bounds(main);
+        main.Close();
+        var saved = WindowPlacement.Load("Main")!;
+        Assert.Equal(place.Width * saved.Scale, saved.Normal.Width, 1.5);
+
+        main = OpenWhileHeld(() => new MainWindow());
+        main.WindowState = WindowState.Maximized;
+        Ui.Settle();
+        main.Close();
+        Assert.True(WindowPlacement.Load("Main")!.Maximized);
+    });
+
+    [Fact]
+    public void A_window_sized_by_its_content_also_keeps_a_place_that_could_not_be_read() => ui.Run(() =>
+    {
+        var before = SaveGoodPlace("Shortcuts");
+        OpenWhileHeld(() => new ShortcutsWindow()).Close();
+        Assert.Equal(before, File.ReadAllText(WindowPlacement.FilePath));
+    });
+
+    [Fact]
+    public void A_briefly_held_file_still_opens_the_main_window_in_its_place() => ui.Run(() =>
+    {
+        SaveGoodPlace("Main");
+        var good = WindowPlacement.Load("Main")!;
+        var held = File.Open(WindowPlacement.FilePath, FileMode.Open, FileAccess.Read, FileShare.None);
+        var release = new Thread(() => { Thread.Sleep(60); held.Dispose(); });
+        release.Start();
+        Assert.Equal(good, WindowPlacement.Load("Main"));
+        release.Join();
+        var main = new MainWindow();
+        main.Show();
+        main.Close();
+        Assert.Equal(good.Normal, WindowPlacement.Load("Main")!.Normal);
+    });
 }

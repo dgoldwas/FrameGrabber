@@ -234,6 +234,7 @@ src\                      The app (WPF, .NET 8)
   FrameGrabber.csproj     Project definition; <Version> lives here
   App.xaml.cs             Startup
   AppPaths.cs             Where FrameGrabber keeps its files
+  BusyFile.cs             Tries again when another program holds one of them
   Styles.xaml             Control styles, shared with the other Warm Butter apps
   Theme.cs                Light and dark colors, and the accents
   MainWindow.xaml         Main application layout

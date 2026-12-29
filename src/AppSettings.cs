@@ -12,16 +12,21 @@ public sealed class AppSettings
 
     static string FilePath => Path.Combine(AppPaths.Data, "settings.json");
 
+    // The settings used instead when settings.json couldn't be read; null once the ones in the file are known.
+    AppSettings? unread;
+
     public static AppSettings Load()
     {
         AppSettings settings;
+        bool failed = false;
         try
         {
-            settings = File.Exists(FilePath) ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new() : new();
+            settings = BusyFile.Retry(ReadFile) ?? new();
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             settings = new();
+            failed = true;
         }
 
         // Earlier versions kept only the export folder, in a file of its own.
@@ -34,6 +39,7 @@ public sealed class AppSettings
             }
             catch { }
         }
+        if (failed) settings.unread = new() { Theme = settings.Theme, Accent = settings.Accent, ExportFolder = settings.ExportFolder };
         return settings;
     }
 
@@ -42,8 +48,27 @@ public sealed class AppSettings
         try
         {
             Directory.CreateDirectory(AppPaths.Data);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+            BusyFile.Retry(() =>
+            {
+                // Defaults never replace settings that couldn't be read: only what was changed since goes into the file.
+                if (unread is { } before && ReadFile() is { } kept)
+                {
+                    if (Theme == before.Theme) Theme = kept.Theme;
+                    if (Accent == before.Accent) Accent = kept.Accent;
+                    if (ExportFolder == before.ExportFolder) ExportFolder = kept.ExportFolder;
+                }
+                unread = null;
+                BusyFile.Replace(FilePath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+                return true;
+            });
         }
         catch { }
+    }
+
+    /// <summary>What is in settings.json, or null if there is no such file or it is damaged. Throws while another program holds it.</summary>
+    static AppSettings? ReadFile()
+    {
+        try { return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)); }
+        catch (Exception ex) when (ex is JsonException or FileNotFoundException or DirectoryNotFoundException) { return null; }
     }
 }

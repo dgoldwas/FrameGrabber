@@ -40,7 +40,8 @@ public static class WindowPlacement
     /// <summary>
     /// Puts <paramref name="window"/> back where it was when it opens, and saves where it is shortly after each move or resize and
     /// when it closes. Call it before the window is shown. With nothing usable saved, the window opens at its own size where
-    /// its WindowStartupLocation says.
+    /// its WindowStartupLocation says. If its place couldn't be read, because another program held the file, that place is only
+    /// replaced once the window has really been moved or resized.
     /// </summary>
     public static void Track(Window window, string name)
     {
@@ -48,6 +49,8 @@ public static class WindowPlacement
         PixelRect normal = default;
         MonitorArea? monitor = null;
         bool maximized = false, ready = false;
+        bool unread = false, moved = false; // unread: there may be a good place in the file that this window doesn't know
+        (PixelRect Place, bool Maximized)? opened = null; // where it opened then, known once it is on screen
         var timer = new DispatcherTimer(DispatcherPriority.Background, window.Dispatcher) { Interval = TimeSpan.FromMilliseconds(500) };
 
         void Capture()
@@ -61,11 +64,16 @@ public static class WindowPlacement
                 // Moved to another monitor while maximized: restoring belongs there too.
                 normal = Fit(Carry(normal, monitor.Bounds, monitor.Scale, current), current, [current], MinimumOf(window, current), Overhang(current));
             monitor = current;
+            moved |= opened is { } first && (maximized != first.Maximized || !maximized && !SamePlace(normal, first.Place));
         }
+
+        // A window that can't be resized has its size from its content, so only its corner tells whether it was moved.
+        bool SamePlace(PixelRect a, PixelRect b) => a.Left == b.Left && a.Top == b.Top && (window.ResizeMode == ResizeMode.NoResize || a.Width == b.Width && a.Height == b.Height);
 
         void SaveNow()
         {
             timer.Stop();
+            if (unread && !moved) return;
             if (monitor is not null && normal.Width > 0 && normal.Height > 0)
                 Save(name, new SavedPlacement(normal, maximized, monitor.Name, monitor.Bounds, monitor.Scale));
         }
@@ -85,7 +93,7 @@ public static class WindowPlacement
             var monitors = Monitors();
             if (monitors.Count > 0)
             {
-                var saved = Load(name);
+                var saved = Load(name, out unread);
                 // A window that can't be resized has its size from its content: only its place is put back.
                 var content = RectOf(handle);
                 if (saved is not null && window.ResizeMode == ResizeMode.NoResize)
@@ -121,6 +129,7 @@ public static class WindowPlacement
             }
             ready = true;
         };
+        window.ContentRendered += (_, _) => { if (unread) opened ??= (RectOf(handle), IsZoomed(handle)); };
         window.LocationChanged += (_, _) => Moved();
         window.SizeChanged += (_, _) => Moved();
         window.StateChanged += (_, _) => Moved();
@@ -186,16 +195,21 @@ public static class WindowPlacement
     // ---- windows.json ----------------------------------------------------------
 
     /// <summary>What was saved for a window, or null if there is nothing or it makes no sense.</summary>
-    public static SavedPlacement? Load(string name)
+    public static SavedPlacement? Load(string name) => Load(name, out _);
+
+    /// <param name="unread">True if the file couldn't be read, so there may be a place in it all the same.</param>
+    private static SavedPlacement? Load(string name, out bool unread)
     {
+        unread = false;
         lock (Gate)
         {
             try
             {
-                if (Retry(ReadFile)[name]?.Deserialize<SavedPlacement>() is not { Monitor: not null } p) return null;
+                if (BusyFile.Retry(ReadFile)[name]?.Deserialize<SavedPlacement>() is not { Monitor: not null } p) return null;
                 return Sane(p.Normal) && Sane(p.MonitorBounds) && p.Scale is >= 0.5 and <= 10 ? p : null;
             }
-            catch (Exception ex) when (ex is JsonException or InvalidOperationException or NotSupportedException or FormatException or IOException or UnauthorizedAccessException) { return null; }
+            catch (Exception ex) when (ex is JsonException or InvalidOperationException or NotSupportedException or FormatException) { return null; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { unread = true; return null; }
         }
 
         static bool Sane(PixelRect r) => r.Width is >= 50 and <= 100_000 && r.Height is >= 50 and <= 100_000 && Math.Abs(r.Left) <= 1_000_000 && Math.Abs(r.Top) <= 1_000_000;
@@ -207,34 +221,19 @@ public static class WindowPlacement
         {
             try
             {
-                Retry(() =>
+                // The read is tried again too, so that another window's changes survive.
+                BusyFile.Retry(() =>
                 {
                     var all = ReadFile();
                     var next = JsonSerializer.SerializeToNode(placement);
                     if (JsonNode.DeepEquals(all[name], next)) return false;
                     all[name] = next;
                     Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-                    // Written beside the file and swapped in, so a crash can't leave half of it.
-                    string temp = FilePath + ".tmp";
-                    File.WriteAllText(temp, all.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
-                    File.Move(temp, FilePath, overwrite: true);
+                    BusyFile.Replace(FilePath, all.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
                     return true;
                 });
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } // the window just opens where it did before
-        }
-    }
-
-    // Retry the entire operation, including the read, so another window's changes survive.
-    static T Retry<T>(Func<T> action)
-    {
-        for (int attempt = 0; ; attempt++)
-        {
-            try { return action(); }
-            catch (Exception ex) when (attempt < 9 && ex is IOException or UnauthorizedAccessException)
-            {
-                System.Threading.Thread.Sleep(20);
-            }
         }
     }
 
