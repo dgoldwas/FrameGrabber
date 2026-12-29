@@ -19,7 +19,7 @@ AppPublisher=Warm Butter Design
 AppUpdatesURL=https://github.com/dgoldwas/FrameGrabber/releases
 DefaultDirName={autopf}\WarmButter\FrameGrabber
 UsePreviousAppDir=no
-DefaultGroupName=FrameGrabber
+DefaultGroupName=WarmButter
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
@@ -40,6 +40,8 @@ Type: filesandordirs; Name: "{autopf}\FrameGrabber"
 ; FrameGrabber.exe; remove it so the app folder holds no FFmpeg of its own.
 Type: files; Name: "{app}\ffmpeg.exe"
 Type: files; Name: "{app}\ffprobe.exe"
+; Earlier releases put the Start Menu shortcut directly in Programs; it now lives in the WarmButter folder.
+Type: files; Name: "{autoprograms}\FrameGrabber.lnk"
 
 [Files]
 ; FrameGrabber.exe is a framework-dependent single-file exe that runs on the .NET 8 Desktop Runtime in
@@ -60,7 +62,7 @@ Type: dirifempty; Name: "{autopf}\WarmButter\_Common\FFmpeg"
 Type: dirifempty; Name: "{autopf}\WarmButter\_Common"
 
 [Icons]
-Name: "{autoprograms}\FrameGrabber"; Filename: "{app}\FrameGrabber.exe"
+Name: "{autoprograms}\WarmButter\FrameGrabber"; Filename: "{app}\FrameGrabber.exe"
 Name: "{autodesktop}\FrameGrabber"; Filename: "{app}\FrameGrabber.exe"; Tasks: desktopicon
 
 [Tasks]
