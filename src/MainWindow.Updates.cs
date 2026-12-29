@@ -51,7 +51,7 @@ public partial class MainWindow
         if (UpdateService.TakeLastResult() is { } result)
         {
             if (result.StartsWith("failed", StringComparison.OrdinalIgnoreCase))
-                ShowNews($"{result["failed: ".Length..]}\n\nCheck for updates to try again.", "The last update didn't install", warning: true);
+                ShowNews($"{result["failed: ".Length..]}\n\nChoose Help › Check for Updates… to try again.", "The last update didn't install", warning: true);
             else if (result.StartsWith("installed", StringComparison.OrdinalIgnoreCase))
                 ShowNews($"Updated to FrameGrabber {UpdateService.CurrentVersion}.");
         }
@@ -78,7 +78,7 @@ public partial class MainWindow
         }
         else
         {
-            UpdateMenuItem.Header = "Check for _updates";
+            UpdateMenuItem.Header = "Check for _Updates…";
             UpdateMenuItem.ToolTip = null;
             HelpMenu.Tag = null;
         }

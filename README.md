@@ -14,6 +14,8 @@
   &nbsp;·&nbsp;
   <a href="#full-feature-list">Features</a>
   &nbsp;·&nbsp;
+  <a href="docs/HELP.md">Help</a>
+  &nbsp;·&nbsp;
   <a href="#version-log">What's new</a>
 </p>
 
@@ -33,7 +35,7 @@ It's made for editors pulling reference frames, creators making thumbnails, arch
 
 **🌈 HDR that doesn't look washed out.** HDR10, HLG and Dolby Vision footage is detected and tone-mapped to SDR, so stills from HDR sources look right on any screen and in any document.
 
-**⌨️ Built for speed.** Every action has a keyboard shortcut. Arrow keys step frames, Ctrl+Enter queues, Ctrl+E exports, and Ctrl+C copies the full-resolution frame straight to the clipboard to paste into Slack, Docs or Photoshop.
+**⌨️ Built for speed.** Nearly every action has a keyboard shortcut. Arrow keys step frames, Ctrl+Enter queues, Ctrl+E exports, and Ctrl+C copies the full-resolution frame straight to the clipboard to paste into Slack, Docs or Photoshop.
 
 **✨ Looks at home on Windows 11.** A glass interface in light or dark, with seven accent colors. The window even takes a subtle tint from the frame you're on.
 
@@ -42,17 +44,17 @@ It's made for editors pulling reference frames, creators making thumbnails, arch
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/settings.png" alt="Preferences: theme, seven accents, and export folder"></td>
-    <td width="50%"><img src="docs/screenshots/shortcuts.png" alt="The keyboard shortcuts sheet (F1)"></td>
+    <td width="50%"><img src="docs/screenshots/shortcuts.png" alt="The keyboard shortcuts sheet"></td>
   </tr>
   <tr>
     <td align="center"><sub>Pick a theme, an accent and a default export folder</sub></td>
-    <td align="center"><sub>Every command has a shortcut; press F1 for the full list</sub></td>
+    <td align="center"><sub>Nearly every command has a shortcut; Help › Keyboard shortcuts lists them</sub></td>
   </tr>
 </table>
 
 **🧰 Plays almost anything.** MKV, MP4, MOV, WebM, AVI, M4V and transport streams: if FFmpeg can read it, FrameGrabber can grab from it. The installer brings FFmpeg along, so there is nothing else to set up.
 
-**🔄 Stays up to date.** FrameGrabber checks for new releases and installs them in one click.
+**🔄 Stays up to date.** FrameGrabber checks for new releases, and downloads and installs them when you say so.
 
 ## Get started in a minute
 
@@ -87,7 +89,8 @@ Free and open source under the [MIT License](LICENSE). Windows 10 or later. See 
 - Copy the current frame at full resolution (Ctrl+C) or its timecode (Ctrl+Shift+C) to the clipboard.
 - Save queues as JSON and open them later to restore the source video and exact frame list. Opening a queue renders the thumbnails of its frames in the background.
 - File › New (Ctrl+N) and File › Close project (Ctrl+W) return to an empty window. Closing a changed queue, whether by New, Close project, opening another queue, installing an update or closing FrameGrabber, first asks whether to save it.
-- A two-row top bar, as in WB Tunes and Spreadshot: the name, the open video, a gear for Preferences and the window buttons, with the menus (File, Edit, Navigate, Help) below. The menus hold every command and its shortcut. Help › Keyboard shortcuts (F1) lists them all.
+- A two-row top bar, as in WB Tunes and Spreadshot: the name, the open video, a gear for Preferences and the window buttons, with the menus (File, Edit, Navigate, Help) below. The menus hold every command and its shortcut. Help › Keyboard shortcuts lists the main ones.
+- Help inside the app: Help › FrameGrabber Help (F1) opens a searchable guide with frequently asked questions, which works offline. It is the same text as [docs/HELP.md](docs/HELP.md). The Help menu also opens a new GitHub issue to report a problem, with the FrameGrabber version, Windows version and processor type filled in.
 - Glass interface in light and dark themes with a choice of seven accents (Butter, Graphite, Sky, Mint, Rose, Violet, Coral), the same ones as RadioStudio and VideoTrimmer. Pick them in Edit › Preferences (Ctrl+, or the gear), where the whole window shows each choice right away; OK keeps your changes and Cancel puts back what you had. System follows Windows' app mode. The window takes a faint tint from the current frame.
 - Every window opens again where you left it, with the same size and on the same monitor, and maximized if it was. If that monitor is gone, the window moves to one that is there.
 - Short news, such as a finished export, shows for a few seconds at the bottom right. Problems stay there until you close them.
@@ -174,7 +177,7 @@ This needs the .NET 8 SDK and [Inno Setup 6](https://jrsoftware.org/isinfo.php),
 - `-Install` installs the new build after compiling it.
 - `-Release` publishes the installer as GitHub release `v<version>`. Commit first, so the tag matches the build.
 
-**Help › Check for updates** looks for the latest GitHub release and shows the result in a window, the same one in every Warm Butter app: up to date, a new version, or why the check failed. FrameGrabber also checks shortly after it starts and every six hours; those checks open nothing. When a newer release exists, a dot appears on **Help** and the item becomes **Update to …**. **Download and install** fetches the installer and checks its SHA-256 while you keep working; the Help item shows how far it is, and choosing it lets you cancel. When it is ready, FrameGrabber asks before it closes, installs through a Windows permission prompt, and reopens. If you choose Later, the Help item becomes **Restart to update…** until you close FrameGrabber. The queue is not kept across an update; FrameGrabber offers to save a changed one first. Updates always install to the Program Files location, even if you run the check from a portable copy.
+**Help › Check for Updates…** looks for the latest GitHub release and shows the result in a window, the same one in every Warm Butter app: up to date, a new version, or why the check failed. FrameGrabber also checks shortly after it starts and every six hours; those checks open nothing. When a newer release exists, a dot appears on **Help** and the item becomes **Update to …**. **Download and install** fetches the installer and checks its SHA-256 while you keep working; the Help item shows how far it is, and choosing it lets you cancel. When it is ready, FrameGrabber asks before it closes, installs through a Windows permission prompt, and reopens. If you choose Later, the Help item becomes **Restart to update…** until you close FrameGrabber. The queue is not kept across an update; FrameGrabber offers to save a changed one first. Updates always install to the Program Files location, even if you run the check from a portable copy.
 
 ## Single-file portable build
 
@@ -198,29 +201,15 @@ The installed Gyan Essentials build tested for this project identifies itself as
 
 ## Using FrameGrabber
 
-1. Launch FrameGrabber.
-2. Drop a video onto the window, or select **Open video** / **Browse files**.
-3. Review the metadata in the **Video** panel.
-4. Move the timeline, use the transport buttons, or enter a timecode and press **Enter** or **Go**.
-5. Check the preview image. HDR and Dolby Vision sources are labeled and shown through the SDR tone-map.
-6. Choose an export location with **Change** if needed.
-7. Select **Export PNG**.
+The full guide is in [docs/HELP.md](docs/HELP.md), and in the app under **Help › FrameGrabber Help** (F1). In short:
 
-Below about 980 pixels wide, the details and queue stack under the preview and the page scrolls. Transport buttons wrap instead of clipping.
+1. Drop a video onto the window, or select **Browse files**.
+2. Move the timeline, use the buttons under it or the arrow keys, or type a timecode in **Jump to** and press **Enter**.
+3. Check the preview image. HDR and Dolby Vision sources are labeled and shown through the SDR tone-map.
+4. Choose an export folder with **Change** if needed.
+5. Select **Export PNG**, or select **Queue** for each frame you want and then **Export all**.
 
-### Building a frame queue
-
-Select **Add current frame** whenever the preview is on a frame you want to keep. Each queue row can be edited directly, shown, moved up or down, or removed. **Export all** batch-renders the queue to the selected export folder. **Save** writes a portable JSON file containing the source path and timecodes; **Import** restores it for later re-export.
-
-### Keyboard
-
-With a video loaded, and focus outside a text box or chapter list:
-
-- Left / Right moves one frame. Shift moves one second. Ctrl moves five seconds.
-- Ctrl+O opens a video. Ctrl+E exports the current frame. Ctrl+Enter adds it to the queue.
-- Enter in the timecode box jumps to that time. Use `HH:MM:SS.frames` or a number of seconds.
-
-The frame and chapter buttons use the video's reported frame rate and chapter metadata. If a file has no chapters, the chapter controls remain inactive.
+Queued frames are always in timecode order. Each one can be edited, shown or removed. **File › Save queue** writes a JSON file with the location of the video and the timecodes; **File › Open queue…** restores it.
 
 Exports are saved as:
 
@@ -228,7 +217,7 @@ Exports are saved as:
 original-filename-HH-MM-SS.frames.png
 ```
 
-Colons are replaced with hyphens so the filename is valid on Windows and remains easy to map back to the original timecode.
+Colons are replaced with hyphens so the filename is valid on Windows and remains easy to map back to the original timecode. A file that already has that name is replaced.
 
 ## HDR and Dolby Vision handling
 
@@ -253,9 +242,13 @@ src\                      The app (WPF, .NET 8)
   MainWindow.Look.cs      Backdrop tint, timeline marks and the open video's name
   MainWindow.News.cs      Status bar text and news
   MainWindow.Updates.cs   Help menu update item and flow
+  MainWindow.Help.cs      The rest of the Help menu, and About
+  HelpWindow.xaml         FrameGrabber Help (F1)
+  HelpContent.cs          Its topics, from docs\HELP.md, and the web links
+  MarkdownDocument.cs     Draws the topics
   UpdateWindow.cs         The update window and what it says
   PreferencesWindow.xaml  Preferences (Ctrl+,)
-  ShortcutsWindow.xaml    Keyboard shortcuts sheet (F1)
+  ShortcutsWindow.xaml    Keyboard shortcuts sheet
   Dialogs.cs              Questions and messages
   Toasts.cs               News at the bottom right, clear of the export buttons
   TransportRow.cs         Wraps the buttons under the timeline
@@ -268,6 +261,7 @@ tests\                    Tests
 assets\                   Icon artwork; make-icon.ps1 rebuilds the .ico
 installer\                Inno Setup script
 scripts\                  build-installer.ps1, publish-release.ps1, publish-portable.ps1, version-format.ps1, prune-installers.ps1
+docs\HELP.md              The help guide, built into the app
 docs\screenshots\         README screenshots
 ```
 

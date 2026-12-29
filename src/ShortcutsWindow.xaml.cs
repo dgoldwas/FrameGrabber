@@ -2,7 +2,7 @@ using System.Windows;
 
 namespace FrameGrabber;
 
-/// <summary>Help › Keyboard shortcuts (F1).</summary>
+/// <summary>Help › Keyboard shortcuts. The help guide has a longer list in its Keyboard shortcuts topic; keep them in step.</summary>
 public partial class ShortcutsWindow : Window
 {
     public sealed record Shortcut(string Action, string Keys);
@@ -33,12 +33,13 @@ public partial class ShortcutsWindow : Window
                 new("Copy this timecode", "Ctrl+Shift+C"),
                 new("Undo or redo a queue change", "Ctrl+Z / Ctrl+Y"),
             ]),
-            new("FILES AND PREFERENCES",
+            new("FILES, PREFERENCES AND HELP",
             [
                 new("New, or close the project", "Ctrl+N / Ctrl+W"),
                 new("Open a video", "Ctrl+O"),
                 new("Open or save a queue", "Ctrl+Shift+O / Ctrl+S"),
                 new("Preferences", "Ctrl+,"),
+                new("FrameGrabber Help", "F1"),
             ]),
         };
     }

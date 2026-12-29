@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 
 namespace FrameGrabber;
@@ -10,12 +11,21 @@ namespace FrameGrabber;
 /// </summary>
 public static class Dialogs
 {
-    /// <summary>Tells the user something they asked for, with just a Close button.</summary>
-    public static void Tell(Window owner, string title, string message)
+    /// <summary>Tells the user something they asked for, with just a Close button. Web addresses in <paramref name="links"/> stand under it.</summary>
+    public static void Tell(Window owner, string title, string message, params string[] links)
     {
         var close = MakeButton("Close", primary: true);
         close.IsDefault = close.IsCancel = true;
         var dialog = Card(owner, title, message, close);
+        var text = ((StackPanel)((Grid)dialog.Content).Children[0]).Children.OfType<TextBlock>().Last();
+        foreach (var address in links)
+        {
+            var link = new Hyperlink(new Run(address));
+            link.SetResourceReference(TextElement.ForegroundProperty, "AccentInkBrush");
+            link.Click += (_, _) => HelpLinks.Open(dialog, address);
+            text.Inlines.Add(new LineBreak());
+            text.Inlines.Add(link);
+        }
         dialog.Loaded += (_, _) => close.Focus();
         dialog.ShowDialog();
     }

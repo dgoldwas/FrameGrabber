@@ -100,9 +100,16 @@
           <MenuItem Header="Next c_hapter" Command="{x:Static local:FrameCommands.NextChapter}" InputGestureText="PgDn" />
         </MenuItem>
         <MenuItem x:Name="HelpMenu" Header="_Help">
+          <MenuItem Header="FrameGrabber _Help" Command="{x:Static local:FrameCommands.Help}" ToolTip="The guide and the frequently asked questions, searchable, without needing the internet" />
+          <MenuItem Header="_Frequently asked questions" Click="Faq_Click" />
           <MenuItem Header="_Keyboard shortcuts" Command="{x:Static local:FrameCommands.Shortcuts}" />
           <Separator />
-          <MenuItem x:Name="UpdateMenuItem" Header="Check for _updates" Click="UpdateMenuItem_Click" />
+          <MenuItem Header="_Report a problem…" Click="ReportProblem_Click" ToolTip="Open a new issue on GitHub, with your FrameGrabber and Windows versions filled in" />
+          <MenuItem Header="What's _new" Click="WhatsNew_Click" ToolTip="The changes in each version, on GitHub" />
+          <MenuItem Header="FrameGrabber on _GitHub" Click="GitHub_Click" />
+          <MenuItem Header="_Warm Butter Design website" Click="WarmButter_Click" ToolTip="warmbutter.com" />
+          <Separator />
+          <MenuItem x:Name="UpdateMenuItem" Header="Check for _Updates…" Click="UpdateMenuItem_Click" />
           <MenuItem x:Name="AboutMenuItem" Header="_About FrameGrabber" Click="About_Click" />
         </MenuItem>
       </Menu>

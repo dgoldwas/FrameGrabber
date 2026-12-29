@@ -206,7 +206,7 @@ public sealed class UpdateWindowTests(Ui ui)
         {
             rig.Flow(rig.Choose, Checking);
             Assert.Empty(rig.Dialogs);
-            Assert.Equal((status, true, "Check for _updates"), (rig.Status, rig.Item.IsEnabled, rig.Item.Header));
+            Assert.Equal((status, true, "Check for _Updates…"), (rig.Status, rig.Item.IsEnabled, rig.Item.Header));
             // The next check asks again, rather than waiting for the one that was canceled.
             rig.Check = () => Task.FromResult<AvailableUpdate?>(null);
             rig.Flow(rig.Choose, w => Assert.Equal("FrameGrabber is up to date", HeadingOf(w)));

@@ -42,7 +42,8 @@ public static class FrameCommands
     public static readonly RoutedUICommand PreviousChapter = Make("Previous chapter");
     public static readonly RoutedUICommand NextChapter = Make("Next chapter");
 
-    public static readonly RoutedUICommand Shortcuts = Make("Keyboard shortcuts", new KeyGesture(Key.F1, ModifierKeys.None, "F1"));
+    public static readonly RoutedUICommand Help = Make("FrameGrabber Help", new KeyGesture(Key.F1, ModifierKeys.None, "F1"));
+    public static readonly RoutedUICommand Shortcuts = Make("Keyboard shortcuts");
 
     static RoutedUICommand Make(string text, params KeyGesture[] gestures) =>
         new(text, text.Replace(" ", ""), typeof(FrameCommands), new InputGestureCollection(gestures));
@@ -194,6 +195,7 @@ public partial class MainWindow
         Bind(FrameCommands.PreviousChapter, () => ChapterBack_Click(this, new RoutedEventArgs()), hasChapters);
         Bind(FrameCommands.NextChapter, () => ChapterForward_Click(this, new RoutedEventArgs()), hasChapters);
 
+        Bind(FrameCommands.Help, () => ShowHelp());
         Bind(FrameCommands.Shortcuts, () => new ShortcutsWindow { Owner = this }.ShowDialog());
     }
 
@@ -360,9 +362,6 @@ public partial class MainWindow
     /// about changes in it that aren't saved. False means the user chose to stay.
     /// </summary>
     internal bool FinishPreferences() => preferences is not { IsVisible: true } open || open.TryFinish();
-
-    private void About_Click(object s, RoutedEventArgs e) =>
-        Dialogs.Tell(this, $"FrameGrabber {UpdateService.CurrentVersion}", "Precision stills from motion.\nDeveloped by Warm Butter Design.");
 
     private void ChooseExportFolder()
     {

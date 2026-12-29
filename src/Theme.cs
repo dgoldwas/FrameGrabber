@@ -82,6 +82,8 @@ public static class Theme
         var ink = dark ? tint.Dark : tint.LightInk;
         SetBrush("AccentBrush", accent);
         SetBrush("AccentInkBrush", ink);
+        // Behind the words a search in Help found.
+        SetBrush("FoundBrush", Color.FromArgb(0x55, ink.R, ink.G, ink.B));
         // The name in the top bar is on a dark chip in both themes.
         SetBrush("WordmarkAccentBrush", tint.Dark);
         SetBrush("OnAccentBrush", ReadableOn(accent));
