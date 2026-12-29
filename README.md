@@ -174,7 +174,7 @@ This needs the .NET 8 SDK and [Inno Setup 6](https://jrsoftware.org/isinfo.php),
 - `-Install` installs the new build after compiling it.
 - `-Release` publishes the installer as GitHub release `v<version>`. Commit first, so the tag matches the build.
 
-**Help › Check for updates** looks for the latest GitHub release. FrameGrabber also checks shortly after it starts and every six hours. When a newer release exists, a dot appears on **Help** and the item becomes **Update to …**; choosing it downloads the installer, checks its SHA-256, closes FrameGrabber, installs through a Windows permission prompt, and reopens. The queue is not kept across an update, so save it first. Updates always install to the Program Files location, even if you run the check from a portable copy.
+**Help › Check for updates** looks for the latest GitHub release and shows the result in a window, the same one in every Warm Butter app: up to date, a new version, or why the check failed. FrameGrabber also checks shortly after it starts and every six hours; those checks open nothing. When a newer release exists, a dot appears on **Help** and the item becomes **Update to …**. **Download and install** fetches the installer and checks its SHA-256 while you keep working; the Help item shows how far it is, and choosing it lets you cancel. When it is ready, FrameGrabber asks before it closes, installs through a Windows permission prompt, and reopens. If you choose Later, the Help item becomes **Restart to update…** until you close FrameGrabber. The queue is not kept across an update; FrameGrabber offers to save a changed one first. Updates always install to the Program Files location, even if you run the check from a portable copy.
 
 ## Single-file portable build
 
@@ -253,6 +253,7 @@ src\                      The app (WPF, .NET 8)
   MainWindow.Look.cs      Backdrop tint, timeline marks and the open video's name
   MainWindow.News.cs      Status bar text and news
   MainWindow.Updates.cs   Help menu update item and flow
+  UpdateWindow.cs         The update window and what it says
   PreferencesWindow.xaml  Preferences (Ctrl+,)
   ShortcutsWindow.xaml    Keyboard shortcuts sheet (F1)
   Dialogs.cs              Questions and messages
@@ -275,6 +276,11 @@ docs\screenshots\         README screenshots
 FrameGrabber uses date-based release versions in the format `YYYY.MM.DD.#`, where `#` is the release count for that day, starting at 1 without zero padding: `2026.12.29.1`, then `2026.12.29.2`, up to `2026.12.29.10` and beyond. Releases up to 2026.12.28 left the number off the first release of a day; they keep their names. The version is set in one place, `<Version>` in `src\FrameGrabber.csproj`; `build-installer.ps1 -Release` tags `v<Version>`, and the update check compares against it. The build scripts refuse a new version with a missing or padded number, and `-Release` also refuses one that isn't the next for its day (`scripts\version-format.ps1`, checked by `tests\version-format.ps1`).
 
 ## Version log
+
+### Unreleased
+
+- Check for updates shows its result in a window, the same as in the other Warm Butter apps, instead of a message at the bottom right. A slow check can be canceled.
+- An update downloads while you keep working, can be canceled from the Help menu, and asks before FrameGrabber closes to install it.
 
 ### v2026.12.28.1
 

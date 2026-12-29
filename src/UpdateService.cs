@@ -15,6 +15,8 @@ public sealed record AvailableUpdate(string Version, string Title, string Releas
 public static class UpdateService
 {
     public const string Repository = "dgoldwas/FrameGrabber";
+    public const string ReleasesPage = $"https://github.com/{Repository}/releases";
+    public const string LatestReleasePage = $"{ReleasesPage}/latest";
     private static readonly HttpClient Http = CreateClient();
 
     private static HttpClient CreateClient()
@@ -78,7 +80,6 @@ public static class UpdateService
         request.Headers.Accept.ParseAdd("application/vnd.github+json");
         Authorize(request);
         using var response = await Http.SendAsync(request, cancellation);
-        if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return null;
         response.EnsureSuccessStatusCode();
         return ParseLatestRelease(await response.Content.ReadAsStringAsync(cancellation), CurrentVersion);
     }
