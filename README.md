@@ -271,6 +271,12 @@ FrameGrabber uses date-based release versions in the format `YYYY.MM.DD.#`, wher
 
 ## Version log
 
+### v2026.12.29.1
+
+- Help opens inside the app with F1: a guide and answers to common questions, which you can search and read without the internet.
+- The Help menu also has Report a problem, What's new, and links to GitHub and the Warm Butter Design website. The shortcuts list is still there, as Help › Keyboard shortcuts, but no longer opens with F1.
+- Exporting at the very end of a video, where there is no picture, no longer says that a file was saved. FrameGrabber says there is no picture there, and Export all still saves the others.
+
 ### v2026.12.28.2
 
 - Check for updates shows its result in a window, the same as in the other Warm Butter apps, instead of a message at the bottom right. A slow check can be canceled.
