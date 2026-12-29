@@ -60,6 +60,8 @@ Root: HKLM64; Subkey: "{#SharedFfmpegKey}"; ValueType: dword; ValueName: "FrameG
 Type: dirifempty; Name: "{autopf}\WarmButter\_Common\FFmpeg\{#FfmpegBuild}"
 Type: dirifempty; Name: "{autopf}\WarmButter\_Common\FFmpeg"
 Type: dirifempty; Name: "{autopf}\WarmButter\_Common"
+; Shared with other Warm Butter apps. Setup only removes a folder it created itself, and another app may have created this one.
+Type: dirifempty; Name: "{autoprograms}\WarmButter"
 
 [Icons]
 Name: "{autoprograms}\WarmButter\FrameGrabber"; Filename: "{app}\FrameGrabber.exe"

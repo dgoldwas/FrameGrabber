@@ -50,7 +50,9 @@ try {
     New-Item -ItemType Directory -Path $releaseDirectory -Force | Out-Null
     $destination = Join-Path $releaseDirectory "FrameGrabber-v$version-personal.exe"
     Copy-Item -LiteralPath (Join-Path $project "$publishDirectory/FrameGrabber.exe") -Destination $destination -Force
-    & (Join-Path $PSScriptRoot 'prune-installers.ps1') -JustBuilt $destination
+    # The build is done by now, so a problem here is only a warning.
+    try { & (Join-Path $PSScriptRoot 'prune-installers.ps1') -JustBuilt $destination }
+    catch { Write-Warning "Old builds were not removed: $($_.Exception.Message)" }
     Get-Item -LiteralPath $destination | Select-Object FullName, Length
 }
 finally {

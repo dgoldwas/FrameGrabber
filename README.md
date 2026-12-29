@@ -266,7 +266,7 @@ src\                      The app (WPF, .NET 8)
 tests\                    Tests
 assets\                   Icon artwork; make-icon.ps1 rebuilds the .ico
 installer\                Inno Setup script
-scripts\                  build-installer.ps1, publish-release.ps1, publish-portable.ps1, version-format.ps1
+scripts\                  build-installer.ps1, publish-release.ps1, publish-portable.ps1, version-format.ps1, prune-installers.ps1
 docs\screenshots\         README screenshots
 ```
 
@@ -275,6 +275,10 @@ docs\screenshots\         README screenshots
 FrameGrabber uses date-based release versions in the format `YYYY.MM.DD.#`, where `#` is the release count for that day, starting at 1 without zero padding: `2026.12.29.1`, then `2026.12.29.2`, up to `2026.12.29.10` and beyond. Releases up to 2026.12.28 left the number off the first release of a day; they keep their names. The version is set in one place, `<Version>` in `src\FrameGrabber.csproj`; `build-installer.ps1 -Release` tags `v<Version>`, and the update check compares against it. The build scripts refuse a new version with a missing or padded number, and `-Release` also refuses one that isn't the next for its day (`scripts\version-format.ps1`, checked by `tests\version-format.ps1`).
 
 ## Version log
+
+### Unreleased
+
+- The Start Menu shortcut is now in a WarmButter folder, shared with other Warm Butter apps. Installing over an earlier release removes the old shortcut.
 
 ### v2026.12.28
 
